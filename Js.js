@@ -1,7 +1,42 @@
-document.addEventListener("DOMContentLoaded", () => {
+// Empêche le contenu saisi par les membres d'être interprété comme du HTML
+const esc = v => String(v ?? "").replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function loadBands() {
+    const all = [];
+    // Supabase renvoie 1000 lignes maximum par requête
+    for (let from = 0; ; from += 1000) {
+        const { data, error } = await db.from("bands").select("*").order("id").range(from, from + 999);
+        if (error) throw error;
+        all.push(...data);
+        if (data.length < 1000) break;
+    }
+    return all.map(b => ({
+        id: b.id,
+        name: b.name,
+        origin: b.origin,
+        year: b.year,
+        yearEnd: b.year_end,
+        genre: b.genres,
+        anecdote: b.anecdote,
+        membres: b.members,
+        detailPage: b.name === "Mayhem" ? "Mayhem.html" : null // provisoire, jusqu'à l'étape 4
+    }));
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
     console.log("Script chargé avec succès");
 
-bands.sort((a, b) => a.name.localeCompare(b.name));
+    let bands = [];
+    let loadError = false;
+    document.getElementById("list").textContent = "Chargement des groupes…";
+    try {
+        bands = await loadBands();
+    } catch (err) {
+        console.error("Chargement impossible :", err);
+        loadError = true;
+    }
+    bands.sort((a, b) => a.name.localeCompare(b.name));
 
     const list = document.getElementById("list");
     const genreFilter = document.getElementById("genreFilter");
@@ -31,7 +66,7 @@ bands.sort((a, b) => a.name.localeCompare(b.name));
 
     // Extraire tous les pays uniques et remplir le filtre
     const paysFilter = document.getElementById("paysFilter");
-    const allPays = [...new Set(bands.map(b => b.origin.split(',').pop().trim()))].sort();
+    const allPays = [...new Set(bands.map(b => b.origin.split(',').pop().trim()).filter(Boolean))].sort();
     allPays.forEach(p => {
         const option = document.createElement('option');
         option.value = p;
@@ -41,7 +76,7 @@ bands.sort((a, b) => a.name.localeCompare(b.name));
 
     // Extraire toutes les années uniques et remplir le filtre
     const anneeFilter = document.getElementById("anneeFilter");
-    const allYears = [...new Set(bands.map(b => b.year))].sort((a, b) => a - b);
+    const allYears = [...new Set(bands.map(b => b.year).filter(Boolean))].sort((a, b) => a - b);
     allYears.forEach(y => {
         const option = document.createElement('option');
         option.value = y;
@@ -428,15 +463,15 @@ bands.sort((a, b) => a.name.localeCompare(b.name));
 
             container.innerHTML = `
                 <div class="band-header">
-                    <strong>${band.name}</strong>
-                    <span class="favorite-btn ${isFavorite ? 'active' : ''}" data-band="${band.name}">⭐</span>
+                    <strong>${esc(band.name)}</strong>
+                    <span class="favorite-btn ${isFavorite ? 'active' : ''}" data-band="${esc(band.name)}">⭐</span>
                 </div>
                 <div class="info">
-                    <p><strong>Origine :</strong> ${band.origin}</p>
-                    <p><strong>Période d'activité :</strong> ${band.year}${band.yearEnd ? ` - ${band.yearEnd}` : ' - Aujourd\'hui'}</p>
-                    <p><strong>Genre(s) :</strong> ${genreDisplay}</p>
-                    <p><strong>Anecdote :</strong> ${band.anecdote}</p>
-                    <p><strong>Membres actuels :</strong> ${band.membres.join(", ")}</p>
+                    <p><strong>Origine :</strong> ${esc(band.origin)}</p>
+                    <p><strong>Période d'activité :</strong> ${band.year ?? "?"}${band.yearEnd ? ` - ${band.yearEnd}` : ' - Aujourd\'hui'}</p>
+                    <p><strong>Genre(s) :</strong> ${esc(genreDisplay)}</p>
+                    <p><strong>Anecdote :</strong> ${esc(band.anecdote)}</p>
+                    <p><strong>Membres actuels :</strong> ${esc(band.membres.join(", "))}</p>
                     ${detailBtn}
                 </div>
             `;
@@ -507,15 +542,15 @@ bands.sort((a, b) => a.name.localeCompare(b.name));
 
                     container.innerHTML = `
                         <div class="band-header">
-                            <strong>${band.name}</strong>
-                            <span class="favorite-btn active" data-band="${band.name}">⭐</span>
+                            <strong>${esc(band.name)}</strong>
+                            <span class="favorite-btn active" data-band="${esc(band.name)}">⭐</span>
                         </div>
                         <div class="info">
-                            <p><strong>Origine :</strong> ${band.origin}</p>
-                            <p><strong>Période d'activité :</strong> ${band.year}${band.yearEnd ? ` - ${band.yearEnd}` : ' - Aujourd\'hui'}</p>
-                            <p><strong>Genre(s) :</strong> ${genreDisplay}</p>
-                            <p><strong>Anecdote :</strong> ${band.anecdote}</p>
-                            <p><strong>Membres actuels :</strong> ${band.membres.join(", ")}</p>
+                            <p><strong>Origine :</strong> ${esc(band.origin)}</p>
+                            <p><strong>Période d'activité :</strong> ${band.year ?? "?"}${band.yearEnd ? ` - ${band.yearEnd}` : ' - Aujourd\'hui'}</p>
+                            <p><strong>Genre(s) :</strong> ${esc(genreDisplay)}</p>
+                            <p><strong>Anecdote :</strong> ${esc(band.anecdote)}</p>
+                            <p><strong>Membres actuels :</strong> ${esc(band.membres.join(", "))}</p>
                             ${detailBtnFav}
                         </div>
                     `;
@@ -809,4 +844,5 @@ bands.sort((a, b) => a.name.localeCompare(b.name));
     }
 
     displayBands();
+    if (loadError) list.textContent = "Impossible de charger les groupes. Réessayez dans un instant.";
 });
