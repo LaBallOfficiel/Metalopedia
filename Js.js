@@ -24,67 +24,42 @@ async function loadBands() {
     }));
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-    console.log("Script chargé avec succès");
 
-    let bands = [];
-    let loadError = false;
-    document.getElementById("list").textContent = "Chargement des groupes…";
+// Une image par groupe pour la vignette : le logo en priorité, sinon la première photo
+async function loadThumbs() {
+    const map = new Map();
+    for (let from = 0; ; from += 1000) {
+        const { data, error } = await db.from("band_media").select("band_id,kind,path").order("created_at").range(from, from + 999);
+        if (error) { console.warn("Vignettes indisponibles :", error.message); break; }
+        data.forEach(m => { if (!map.has(m.band_id) || m.kind === "logo") map.set(m.band_id, m.path); });
+        if (data.length < 1000) break;
+    }
+    return map;
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const $ = id => document.getElementById(id);
+    const list = $("list"), searchBar = $("searchBar"), sentinel = $("sentinel");
+    const paysFilter = $("paysFilter"), anneeFilter = $("anneeFilter"), statusFilter = $("statusFilter");
+    const BATCH = 24; // cartes créées à chaque fois qu'on approche du bas
+
+    let bands = [], loadError = false, thumbs = new Map();
+    let shown = [], rendered = 0, genre = "", favoritesOnly = false;
+    let favorites = [];
+    try { favorites = JSON.parse(localStorage.getItem("favorites")) || []; } catch (e) {}
+
+    list.textContent = "Chargement des groupes…";
     try {
-        bands = await loadBands();
+        [bands, thumbs] = await Promise.all([loadBands(), loadThumbs()]);
     } catch (err) {
         console.error("Chargement impossible :", err);
         loadError = true;
     }
     bands.sort((a, b) => a.name.localeCompare(b.name));
 
-    const list = document.getElementById("list");
-    const genreFilter = document.getElementById("genreFilter");
-    const searchBar = document.getElementById("searchBar");
-    let currentIndex = 0;
-
-    // Extraire tous les genres uniques depuis les groupes
-    const allGenresSet = new Set();
-    bands.forEach(band => {
-        if (Array.isArray(band.genre)) {
-            band.genre.forEach(g => allGenresSet.add(g));
-        } else {
-            allGenresSet.add(band.genre);
-        }
-    });
-    const allGenres = [...allGenresSet].sort();
-
-    // Remplir le filtre des genres
-    console.log("Ajout des genres dans le select...");
-    allGenres.forEach(g => {
-        const option = document.createElement('option');
-        option.value = g;
-        option.textContent = g;
-        genreFilter.appendChild(option);
-    });
-    console.log("Nombre total d'options:", genreFilter.options.length);
-
-    // Extraire tous les pays uniques et remplir le filtre
-    const paysFilter = document.getElementById("paysFilter");
-    const allPays = [...new Set(bands.map(b => b.origin.split(',').pop().trim()).filter(Boolean))].sort();
-    allPays.forEach(p => {
-        const option = document.createElement('option');
-        option.value = p;
-        option.textContent = p;
-        paysFilter.appendChild(option);
-    });
-
-    // Extraire toutes les années uniques et remplir le filtre
-    const anneeFilter = document.getElementById("anneeFilter");
-    const allYears = [...new Set(bands.map(b => b.year).filter(Boolean))].sort((a, b) => a - b);
-    allYears.forEach(y => {
-        const option = document.createElement('option');
-        option.value = y;
-        option.textContent = y;
-        anneeFilter.appendChild(option);
-    });
-
-    const statusFilter = document.getElementById("statusFilter");
+    const genresOf = b => [].concat(b.genre);
+    const countryOf = b => b.origin.split(",").pop().trim();
+    const period = b => `${b.year ?? "?"} – ${b.yearEnd ?? "aujourd'hui"}`;
 
     // Calendrier Stranger Things - Du 25 décembre au 1er janvier
     const strangerDays = [
@@ -312,52 +287,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Afficher le groupe du jour
-    function showAdventBand(bandName, genreName, day) {
+    function showAdventBand(bandName) {
         const band = bands.find(b => b.name === bandName);
-        if (!band) return;
-        
-        // Réinitialiser les filtres
-        searchBar.value = '';
-        genreFilter.value = 'allGenres';
-        paysFilter.value = 'allPays';
-        anneeFilter.value = 'allAnnees';
-        statusFilter.value = 'allStatus';
-        
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        
-        // Afficher tous les groupes
-        displayBands();
-        
-        // Trouver et scroller vers le groupe
-        setTimeout(() => {
-            const bandDivs = document.querySelectorAll('.band');
-            for (let i = 0; i < bandDivs.length; i++) {
-                if (bandDivs[i].querySelector('strong').textContent === bandName) {
-                    bandDivs[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    const info = bandDivs[i].querySelector('.info');
-                    info.style.display = 'block';
-                    
-                    // Effet de highlight
-                    bandDivs[i].style.boxShadow = '0 0 30px rgba(255, 215, 0, 0.9)';
-                    bandDivs[i].style.transform = 'scale(1.05)';
-                    
-                    setTimeout(() => {
-                        bandDivs[i].style.boxShadow = '';
-                        bandDivs[i].style.transform = '';
-                    }, 2000);
-                    
-                    break;
-                }
-            }
-        }, 100);
-        
-        // Message personnalisé
-        alert(`🎄 Jour ${day} : Découvrez ${bandName} ! 🎄\n\nGenre : ${genreName}\n\nBonne écoute ! 🎅🤘`);
+        if (band) openBand(band);
     }
 
     // Initialiser le calendrier
@@ -412,291 +344,137 @@ document.addEventListener("DOMContentLoaded", async () => {
         overlay.classList.remove('show');
     });
 
-    // Système de favoris
-    let favorites = [];
-    
-    // Charger les favoris sauvegardés
-    try {
-        const savedFavorites = localStorage.getItem('favorites');
-        if (savedFavorites) {
-            favorites = JSON.parse(savedFavorites);
-        }
-    } catch(e) {
-        console.log("Impossible de charger les favoris");
+    // ---------- Filtres ----------
+    function fill(select, values) {
+        values.forEach(v => select.add(new Option(v, v)));
     }
+    fill(paysFilter, [...new Set(bands.map(countryOf).filter(Boolean))].sort());
+    fill(anneeFilter, [...new Set(bands.map(b => b.year).filter(Boolean))].sort((a, b) => a - b));
 
-    // Compteur de groupes
-    function updateCounter(count) {
-        const countElement = document.getElementById('countNumber');
-        if (countElement) {
-            countElement.textContent = count;
-        }
-    }
+    // genres les plus fréquents en premier
+    const count = new Map();
+    bands.forEach(b => genresOf(b).forEach(g => count.set(g, (count.get(g) || 0) + 1)));
+    ["", ...[...count.keys()].sort((a, b) => count.get(b) - count.get(a))].forEach(g => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip" + (g === "" ? " active" : "");
+        chip.textContent = g || "Tous";
+        chip.onclick = () => {
+            genre = g;
+            document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+            apply();
+        };
+        $("chips").appendChild(chip);
+    });
+    $("chipsLeft").onclick = () => $("chips").scrollBy({ left: -300, behavior: "smooth" });
+    $("chipsRight").onclick = () => $("chips").scrollBy({ left: 300, behavior: "smooth" });
 
-    function displayBands(filter = "", genre = "allGenres", pays = "allPays", annee = "allAnnees", status = "allStatus") {
+    function apply() {
+        const text = searchBar.value.trim().toLowerCase();
+        shown = bands.filter(b =>
+            b.name.toLowerCase().includes(text) &&
+            (!genre || genresOf(b).includes(genre)) &&
+            (paysFilter.value === "allPays" || countryOf(b) === paysFilter.value) &&
+            (anneeFilter.value === "allAnnees" || b.year == anneeFilter.value) &&
+            (statusFilter.value === "allStatus" || (statusFilter.value === "actif") === (b.yearEnd === null)) &&
+            (!favoritesOnly || favorites.includes(b.name)));
+        $("countNumber").textContent = shown.length;
+        $("clearSearch").classList.toggle("show", !!searchBar.value);
+        $("homeBtn").classList.toggle("active", !favoritesOnly);
+        $("favoritesBtn").classList.toggle("active", favoritesOnly);
         list.innerHTML = "";
-        const filtered = bands.filter(b => {
-            const matchesName = b.name.toLowerCase().includes(filter.toLowerCase());
-            const matchesGenre = genre === "allGenres" || 
-                (Array.isArray(b.genre) ? b.genre.includes(genre) : b.genre === genre);
-            const matchesPays = pays === "allPays" || b.origin.includes(pays);
-            const matchesAnnee = annee === "allAnnees" || b.year == annee;
-            const matchesStatus = status === "allStatus" || 
-                (status === "actif" && b.yearEnd === null) ||
-                (status === "separe" && b.yearEnd !== null);
-            
-            return matchesName && matchesGenre && matchesPays && matchesAnnee && matchesStatus;
-        });
-        
-        console.log(`Affichage de ${filtered.length} groupe(s)`);
-        updateCounter(filtered.length);
-        
-        filtered.forEach((band, index) => {
-            const container = document.createElement("div");
-            container.className = "band";
-            const genreDisplay = Array.isArray(band.genre) ? band.genre.join(", ") : band.genre;
-            const isFavorite = favorites.includes(band.name);
-            
-            const detailBtn = band.detailPage
-                ? `<a href="${band.detailPage}" class="detail-btn" onclick="event.stopPropagation()">Détails</a>`
-                : '';
+        rendered = 0;
+        window.scrollTo(0, 0);
+        if (loadError) list.textContent = "Impossible de charger les groupes. Réessayez dans un instant.";
+        else if (!shown.length) list.textContent = favoritesOnly ? "Aucun favori ne correspond." : "Aucun groupe trouvé.";
+        else renderMore();
+    }
 
-            container.innerHTML = `
-                <div class="band-header">
-                    <strong>${esc(band.name)}</strong>
-                    <span class="favorite-btn ${isFavorite ? 'active' : ''}" data-band="${esc(band.name)}">⭐</span>
+    // ---------- Grille générée au défilement ----------
+    function thumb(b) {
+        const path = thumbs.get(b.id);
+        if (path) {
+            const url = db.storage.from("band-media").getPublicUrl(path).data.publicUrl;
+            return `<img src="${esc(url)}" alt="" loading="lazy">`;
+        }
+        return `<span class="thumb-name">${esc(b.name)}</span>`;
+    }
+    const hue = name => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+    const star = b => `<button type="button" class="favorite-btn ${favorites.includes(b.name) ? "active" : ""}" data-band="${esc(b.name)}" aria-label="Favori">⭐</button>`;
+
+    function renderMore() {
+        const next = shown.slice(rendered, rendered + BATCH);
+        list.insertAdjacentHTML("beforeend", next.map(b => `
+            <article class="card" data-id="${esc(b.id)}">
+                <button type="button" class="thumb" style="--hue:${hue(b.name)}" aria-label="${esc(b.name)}">
+                    ${thumb(b)}<span class="badge">${esc(period(b))}</span>
+                </button>
+                <div class="meta">
+                    <div class="avatar" style="--hue:${hue(b.name)}">${esc([...b.name][0])}</div>
+                    <div class="meta-text">
+                        <h3>${esc(b.name)}</h3>
+                        <p>${esc(genresOf(b).join(", "))}</p>
+                        <p>${esc(b.origin)}</p>
+                    </div>
+                    ${star(b)}
                 </div>
-                <div class="info">
-                    <p><strong>Origine :</strong> ${esc(band.origin)}</p>
-                    <p><strong>Période d'activité :</strong> ${band.year ?? "?"}${band.yearEnd ? ` - ${band.yearEnd}` : ' - Aujourd\'hui'}</p>
-                    <p><strong>Genre(s) :</strong> ${esc(genreDisplay)}</p>
-                    <p><strong>Anecdote :</strong> ${esc(band.anecdote)}</p>
-                    <p><strong>Membres actuels :</strong> ${esc(band.membres.join(", "))}</p>
-                    ${detailBtn}
-                    <button type="button" class="detail-btn edit-btn" data-id="${esc(band.id)}">Modifier</button>
-                </div>
-            `;
-            
-            container.addEventListener("click", (e) => {
-                if (!e.target.classList.contains('favorite-btn')) {
-                    const info = container.querySelector(".info");
-                    info.style.display = info.style.display === "block" ? "none" : "block";
-                }
-            });
-            
-            list.appendChild(container);
-        });
+            </article>`).join(""));
+        rendered += next.length;
+        // relance l'observation : le bas est peut-être encore visible
+        observer.unobserve(sentinel);
+        if (rendered < shown.length) observer.observe(sentinel);
+    }
+    const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && rendered < shown.length) renderMore();
+    }, { rootMargin: "600px" });
+
+    // ---------- Fiche d'un groupe ----------
+    function openBand(b) {
+        $("viewBody").innerHTML = `
+            <div class="thumb" style="--hue:${hue(b.name)}">${thumb(b)}</div>
+            <div class="band-header"><h2>${esc(b.name)}</h2>${star(b)}</div>
+            <p><strong>Origine :</strong> ${esc(b.origin)}</p>
+            <p><strong>Période d'activité :</strong> ${esc(period(b))}</p>
+            <p><strong>Genre(s) :</strong> ${esc(genresOf(b).join(", "))}</p>
+            <p><strong>Anecdote :</strong> ${esc(b.anecdote)}</p>
+            <p><strong>Membres actuels :</strong> ${esc(b.membres.join(", "))}</p>
+            <div class="row">
+                <a href="${b.detailPage}" class="theme-btn">Page détail</a>
+                <button type="button" class="theme-btn edit-btn" data-id="${esc(b.id)}">Modifier</button>
+            </div>`;
+        $("viewDialog").showModal();
     }
 
-    // Gérer les clics sur les étoiles
-    list.addEventListener('click', (e) => {
-        if (e.target.classList.contains('favorite-btn')) {
-            e.stopPropagation();
-            
-            const bandName = e.target.dataset.band;
-            
-            if (favorites.includes(bandName)) {
-                favorites = favorites.filter(name => name !== bandName);
-                e.target.classList.remove('active');
-            } else {
-                favorites.push(bandName);
-                e.target.classList.add('active');
-            }
-            
-            try {
-                localStorage.setItem('favorites', JSON.stringify(favorites));
-            } catch(err) {
-                console.log("Impossible de sauvegarder les favoris");
-            }
-        }
+    list.addEventListener("click", e => {
+        const card = e.target.closest(".card");
+        if (card && !e.target.closest(".favorite-btn")) openBand(bands.find(b => String(b.id) === card.dataset.id));
     });
 
-    // Bouton pour afficher les favoris
-    let showingFavorites = false;
-    const favoritesBtn = document.getElementById('favoritesBtn');
-    
-    if (favoritesBtn) {
-        favoritesBtn.addEventListener('click', () => {
-            showingFavorites = !showingFavorites;
-            
-            if (showingFavorites) {
-                favoritesBtn.textContent = '🔙 Tous les groupes';
-                favoritesBtn.style.background = '#4CAF50';
-                
-                list.innerHTML = "";
-                const favoriteBands = bands.filter(b => favorites.includes(b.name));
-                
-                if (favoriteBands.length === 0) {
-                    list.innerHTML = '<div class="band"><strong>Aucun favori pour le moment</strong><p style="margin-top:10px;">Cliquez sur l\'étoile ⭐ à côté d\'un groupe pour l\'ajouter à vos favoris !</p></div>';
-                    updateCounter(0);
-                    return;
-                }
-                
-                updateCounter(favoriteBands.length);
-                favoriteBands.forEach(band => {
-                    const container = document.createElement("div");
-                    container.className = "band";
-                    const genreDisplay = Array.isArray(band.genre) ? band.genre.join(", ") : band.genre;
-                    const detailBtnFav = band.detailPage
-                        ? `<a href="${band.detailPage}" class="detail-btn" onclick="event.stopPropagation()">Détails</a>`
-                        : '';
-
-                    container.innerHTML = `
-                        <div class="band-header">
-                            <strong>${esc(band.name)}</strong>
-                            <span class="favorite-btn active" data-band="${esc(band.name)}">⭐</span>
-                        </div>
-                        <div class="info">
-                            <p><strong>Origine :</strong> ${esc(band.origin)}</p>
-                            <p><strong>Période d'activité :</strong> ${band.year ?? "?"}${band.yearEnd ? ` - ${band.yearEnd}` : ' - Aujourd\'hui'}</p>
-                            <p><strong>Genre(s) :</strong> ${esc(genreDisplay)}</p>
-                            <p><strong>Anecdote :</strong> ${esc(band.anecdote)}</p>
-                            <p><strong>Membres actuels :</strong> ${esc(band.membres.join(", "))}</p>
-                            ${detailBtnFav}
-                    <button type="button" class="detail-btn edit-btn" data-id="${esc(band.id)}">Modifier</button>
-                        </div>
-                    `;
-                    
-                    container.addEventListener("click", (e) => {
-                        if (!e.target.classList.contains('favorite-btn')) {
-                            const info = container.querySelector(".info");
-                            info.style.display = info.style.display === "block" ? "none" : "block";
-                        }
-                    });
-                    
-                    list.appendChild(container);
-                });
-            } else {
-                favoritesBtn.textContent = '⭐ Mes favoris';
-                favoritesBtn.style.background = '';
-                displayBands(searchBar.value, genreFilter.value, paysFilter.value, anneeFilter.value, statusFilter.value);
-            }
+    document.addEventListener("click", e => {
+        const btn = e.target.closest(".favorite-btn");
+        if (!btn) return;
+        const name = btn.dataset.band;
+        const add = !favorites.includes(name);
+        favorites = add ? [...favorites, name] : favorites.filter(n => n !== name);
+        try { localStorage.setItem("favorites", JSON.stringify(favorites)); } catch (err) {}
+        document.querySelectorAll(".favorite-btn").forEach(s => {
+            if (s.dataset.band === name) s.classList.toggle("active", add);
         });
-    }
-
-    searchBar.addEventListener("input", e => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        displayBands(e.target.value, genreFilter.value, paysFilter.value, anneeFilter.value, statusFilter.value);
+        if (favoritesOnly && !add) apply();
     });
 
-    genreFilter.addEventListener("change", e => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        console.log("Genre sélectionné:", e.target.value);
-        displayBands(searchBar.value, e.target.value, paysFilter.value, anneeFilter.value, statusFilter.value);
-    });
-
-    paysFilter.addEventListener("change", e => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        console.log("Pays sélectionné:", e.target.value);
-        displayBands(searchBar.value, genreFilter.value, e.target.value, anneeFilter.value, statusFilter.value);
-    });
-
-    anneeFilter.addEventListener("change", e => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        console.log("Année sélectionnée:", e.target.value);
-        displayBands(searchBar.value, genreFilter.value, paysFilter.value, e.target.value, statusFilter.value);
-    });
-
-    statusFilter.addEventListener("change", e => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        console.log("Statut sélectionné:", e.target.value);
-        displayBands(searchBar.value, genreFilter.value, paysFilter.value, anneeFilter.value, e.target.value);
-    });
-
-    document.getElementById("randomBtn").addEventListener("click", () => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        
-        const currentGenre = genreFilter.value;
-        const currentPays = paysFilter.value;
-        const currentAnnee = anneeFilter.value;
-        const currentStatus = statusFilter.value;
-        
-        const filteredBands = bands.filter(b => {
-            const matchesGenre = currentGenre === "allGenres" || 
-                (Array.isArray(b.genre) ? b.genre.includes(currentGenre) : b.genre === currentGenre);
-            const matchesPays = currentPays === "allPays" || b.origin.includes(currentPays);
-            const matchesAnnee = currentAnnee === "allAnnees" || b.year == currentAnnee;
-            const matchesStatus = currentStatus === "allStatus" || 
-                (currentStatus === "actif" && b.yearEnd === null) ||
-                (currentStatus === "separe" && b.yearEnd !== null);
-            
-            return matchesGenre && matchesPays && matchesAnnee && matchesStatus;
-        });
-        
-        if (filteredBands.length === 0) {
-            alert("Aucun groupe disponible avec ces filtres !");
-            return;
-        }
-        
-        displayBands(searchBar.value, genreFilter.value, paysFilter.value, anneeFilter.value, statusFilter.value);
-        
-        const randomBand = filteredBands[Math.floor(Math.random() * filteredBands.length)];
-        const bandDivs = document.querySelectorAll('.band');
-        
-        for (let i = 0; i < bandDivs.length; i++) {
-            if (bandDivs[i].querySelector('strong').textContent === randomBand.name) {
-                setTimeout(() => {
-                    bandDivs[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    const info = bandDivs[i].querySelector('.info');
-                    info.style.display = 'block';
-                }, 100);
-                break;
-            }
-        }
-    });
-
-    document.getElementById("firstBtn").addEventListener("click", () => {
-        if (showingFavorites) {
-            showingFavorites = false;
-            favoritesBtn.textContent = '⭐ Mes favoris';
-            favoritesBtn.style.background = '';
-        }
-        
-        currentIndex = 0;
-        displayBands(searchBar.value, genreFilter.value, paysFilter.value, anneeFilter.value, statusFilter.value);
-        
-        setTimeout(() => {
-            const bandDivs = document.querySelectorAll('.band');
-            if (bandDivs[0]) {
-                bandDivs[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-                const info = bandDivs[0].querySelector('.info');
-                info.style.display = 'block';
-            }
-        }, 100);
-    });
-
-    function scrollToBand(index) {
-        const bandDivs = document.querySelectorAll('.band');
-        if (bandDivs[index]) {
-            bandDivs[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
-            const info = bandDivs[index].querySelector('.info');
-            info.style.display = 'block';
-        }
-    }
+    // ---------- Menu et recherche ----------
+    searchBar.addEventListener("input", apply);
+    $("clearSearch").onclick = () => { searchBar.value = ""; apply(); };
+    [paysFilter, anneeFilter, statusFilter].forEach(s => s.addEventListener("change", apply));
+    $("homeBtn").onclick = () => { favoritesOnly = false; apply(); };
+    $("favoritesBtn").onclick = () => { favoritesOnly = true; apply(); };
+    $("randomBtn").onclick = () => {
+        if (shown.length) openBand(shown[Math.floor(Math.random() * shown.length)]);
+        else alert("Aucun groupe disponible avec ces filtres !");
+    };
+    $("firstBtn").onclick = () => { if (shown.length) openBand(shown[0]); };
+    $("menuBtn").onclick = () => document.body.classList.toggle("menu-toggled");
 
     // Système de thèmes
     const themeDark = document.getElementById('themeDark');
@@ -825,26 +603,5 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("ERREUR: Boutons de thème non trouvés dans le HTML !");
     }
 
-    // Bouton clear search
-    const clearSearchBtn = document.getElementById('clearSearch');
-    if (clearSearchBtn) {
-        searchBar.addEventListener('input', (e) => {
-            if (e.target.value) {
-                clearSearchBtn.classList.add('show');
-            } else {
-                clearSearchBtn.classList.remove('show');
-            }
-        });
-
-        clearSearchBtn.addEventListener('click', () => {
-            searchBar.value = '';
-            clearSearchBtn.classList.remove('show');
-            displayBands('', genreFilter.value, paysFilter.value, anneeFilter.value, statusFilter.value);
-        });
-    } else {
-        console.error("Bouton clearSearch non trouvé !");
-    }
-
-    displayBands();
-    if (loadError) list.textContent = "Impossible de charger les groupes. Réessayez dans un instant.";
+    apply();
 });

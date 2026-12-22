@@ -7,11 +7,44 @@
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="Style.css">
     <link rel="stylesheet" href="membres.css">
+    <link rel="stylesheet" href="ui.css">
 </head>
 <body>
 
-<header>
-    <div>Répertoire des Groupes de Metal</div>
+<div class="topbar">
+    <div class="brand">
+        <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+        <a href="index.html">🤘 Melalopedia</a>
+    </div>
+    <div class="search-container">
+        <input type="search" id="searchBar" placeholder="Rechercher un groupe…">
+        <button id="clearSearch" class="clear-btn" aria-label="Effacer">✕</button>
+    </div>
+    <div class="members-bar">
+        <button id="addBtn" class="theme-btn member-only">➕ Ajouter</button>
+        <button id="importBtn" class="theme-btn member-only">📥 Importer</button>
+        <button id="loginBtn" class="theme-btn">🔑 Se connecter</button>
+        <button id="logoutBtn" class="theme-btn member-only">Se déconnecter</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+</div>
+
+<nav class="sidebar">
+    <button id="homeBtn" class="nav-item active">🏠 Accueil</button>
+    <button id="favoritesBtn" class="nav-item">⭐ Favoris</button>
+    <button id="randomBtn" class="nav-item">🎲 Au hasard</button>
+    <button id="firstBtn" class="nav-item">⏮ Premier groupe</button>
+    <hr>
+    <h4>Filtres</h4>
+    <select id="paysFilter"><option value="allPays">Tous les pays</option></select>
+    <select id="anneeFilter"><option value="allAnnees">Toutes les années</option></select>
+    <select id="statusFilter">
+        <option value="allStatus">Tous les statuts</option>
+        <option value="actif">Actifs</option>
+        <option value="separe">Séparés</option>
+    </select>
+    <hr>
+    <h4>Thème</h4>
     <div class="theme-selector">
         <button id="themeDark" class="theme-btn active">🌙 Sombre</button>
         <button id="themeLight" class="theme-btn">☀️ Clair</button>
@@ -19,14 +52,48 @@
         <button id="themeNoel" class="theme-btn">🎄 Noël</button>
         <button id="themeStranger" class="theme-btn">🔦 Stranger Things</button>
     </div>
-    <div class="members-bar">
-        <button id="loginBtn" class="theme-btn">🔑 Se connecter</button>
-        <button id="addBtn" class="theme-btn member-only">➕ Ajouter un groupe</button>
-        <button id="importBtn" class="theme-btn member-only">📥 Importer un JSON</button>
-        <button id="logoutBtn" class="theme-btn member-only">Se déconnecter</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="counter">Groupes affichés : <span id="countNumber">0</span></p>
+</nav>
+
+<main>
+    <div class="chips-bar">
+        <button id="chipsLeft" class="icon-btn" aria-label="Genres précédents">‹</button>
+        <div id="chips"></div>
+        <button id="chipsRight" class="icon-btn" aria-label="Genres suivants">›</button>
     </div>
-</header>
+    <div id="list"></div>
+    <div id="sentinel"></div>
+</main>
+
+<dialog id="viewDialog">
+    <form method="dialog"><button class="icon-btn close-view" aria-label="Fermer">✕</button></form>
+    <div id="viewBody"></div>
+</dialog>
+
+<!-- Bouton pour ouvrir le calendrier de l'Avent -->
+<button id="adventBtn" class="advent-btn">🎄</button>
+
+<!-- Bouton pour ouvrir le calendrier Stranger Things -->
+<button id="strangerBtn" class="stranger-btn">🔦</button>
+
+<!-- Calendrier de l'Avent -->
+<div id="adventCalendar" class="advent-calendar">
+    <div class="advent-header">
+        🎄 Calendrier de l'Avent Metal 🎄
+        <button id="closeAdvent" class="close-advent">✕</button>
+    </div>
+    <div class="advent-grid" id="adventGrid"></div>
+</div>
+
+<!-- Calendrier Stranger Things -->
+<div id="strangerCalendar" class="stranger-calendar">
+    <div class="stranger-header">
+        <div class="stranger-title">STRANGER THINGS</div>
+        <div class="stranger-subtitle">Season 5 Countdown</div>
+        <button id="closeStranger" class="close-stranger">✕</button>
+    </div>
+    <div class="stranger-grid" id="strangerGrid"></div>
+</div>
 
 <dialog id="authDialog">
     <h2>Connexion</h2>
@@ -66,64 +133,6 @@
     </form>
     <p id="bandMsg" role="status"></p>
 </dialog>
-
-<div class="controls">
-    <button id="randomBtn">Découvrir un groupe aléatoire</button>
-    <button id="firstBtn">Aller au premier groupe</button>
-    <button id="favoritesBtn">⭐ Mes favoris</button>
-    
-    <select id="genreFilter">
-        <option value="allGenres">Tous les genres</option>
-    </select>
-    
-    <select id="paysFilter">
-        <option value="allPays">Tous les pays</option>
-    </select>
-    
-    <select id="anneeFilter">
-        <option value="allAnnees">Toutes les années</option>
-    </select>
-    
-    <select id="statusFilter">
-        <option value="allStatus">Tous les statuts</option>
-        <option value="actif">Actifs</option>
-        <option value="separe">Séparés</option>
-    </select>
-</div>
-
-<div class="search-container">
-    <input type="text" id="searchBar" placeholder="Rechercher un groupe...">
-    <button id="clearSearch" class="clear-btn">✕</button>
-</div>
-
-<div id="counter" class="counter">Groupes affichés : <span id="countNumber">0</span></div>
-
-<!-- Bouton pour ouvrir le calendrier de l'Avent -->
-<button id="adventBtn" class="advent-btn">🎄</button>
-
-<!-- Bouton pour ouvrir le calendrier Stranger Things -->
-<button id="strangerBtn" class="stranger-btn">🔦</button>
-
-<!-- Calendrier de l'Avent -->
-<div id="adventCalendar" class="advent-calendar">
-    <div class="advent-header">
-        🎄 Calendrier de l'Avent Metal 🎄
-        <button id="closeAdvent" class="close-advent">✕</button>
-    </div>
-    <div class="advent-grid" id="adventGrid"></div>
-</div>
-
-<!-- Calendrier Stranger Things -->
-<div id="strangerCalendar" class="stranger-calendar">
-    <div class="stranger-header">
-        <div class="stranger-title">STRANGER THINGS</div>
-        <div class="stranger-subtitle">Season 5 Countdown</div>
-        <button id="closeStranger" class="close-stranger">✕</button>
-    </div>
-    <div class="stranger-grid" id="strangerGrid"></div>
-</div>
-
-<div id="list"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
