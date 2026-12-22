@@ -473,6 +473,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <p><strong>Anecdote :</strong> ${esc(band.anecdote)}</p>
                     <p><strong>Membres actuels :</strong> ${esc(band.membres.join(", "))}</p>
                     ${detailBtn}
+                    <button type="button" class="detail-btn edit-btn" data-id="${esc(band.id)}">Modifier</button>
                 </div>
             `;
             
@@ -552,6 +553,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             <p><strong>Anecdote :</strong> ${esc(band.anecdote)}</p>
                             <p><strong>Membres actuels :</strong> ${esc(band.membres.join(", "))}</p>
                             ${detailBtnFav}
+                    <button type="button" class="detail-btn edit-btn" data-id="${esc(band.id)}">Modifier</button>
                         </div>
                     `;
                     

@@ -1,0 +1,11 @@
+.members-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+.member-only, .edit-btn { display: none !important; }
+.connected .member-only, .connected .edit-btn { display: inline-block !important; }
+.connected #loginBtn { display: none; }
+.edit-btn { margin-left: 8px; }
+dialog { background: #1a1a1a; color: #eee; border: 1px solid #555; border-radius: 10px; width: min(92vw, 420px); box-sizing: border-box; }
+dialog::backdrop { background: rgba(0,0,0,.7); }
+dialog h2 { margin-top: 0; font-size: 1.2rem; }
+dialog label { display: block; margin-bottom: 10px; font-size: .9rem; }
+dialog input, dialog textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; font: inherit; border-radius: 5px; border: 1px solid #555; background: #fff; color: #111; }
+dialog .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
