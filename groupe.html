@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groupe – Melalopedia</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="membres.css">
+</head>
+<body>
+
+<header>
+    <div>Répertoire des Groupes de Metal</div>
+    <div class="theme-selector">
+        <button id="themeDark" class="theme-btn active">Sombre</button>
+        <button id="themeLight" class="theme-btn">Clair</button>
+        <button id="themeColor" class="theme-btn">Coloré</button>
+        <button id="themeNoel" class="theme-btn">Noel</button>
+        <button id="themeStranger" class="theme-btn">Stranger Things</button>
+    </div>
+</header>
+
+<div class="detail-page">
+    <a href="index.html" class="back-btn">Retour au répertoire</a>
+    <div class="band-detail">
+        <h1 id="name">Chargement…</h1>
+        <div id="infos"></div>
+        <p id="hint">Pour compléter cette fiche, connectez-vous depuis le répertoire.</p>
+
+        <div class="section-title">Écouter</div>
+        <div class="streaming-grid" id="streaming"></div>
+        <div class="section-title">Références</div>
+        <div class="streaming-grid" id="reference"></div>
+        <form id="linkForm" class="edit-form member-only">
+            <select id="lKind"><option value="streaming">Écoute</option><option value="reference">Référence</option></select>
+            <input id="lLabel" placeholder="Nom (Spotify…)" maxlength="60" required>
+            <input id="lUrl" type="url" placeholder="https://…" pattern="https://.+" required>
+            <button class="theme-btn">Ajouter le lien</button>
+        </form>
+
+        <div class="section-title">Membres – Historique</div>
+        <table class="members-table">
+            <thead><tr><th>Nom / Pseudonyme</th><th>Rôle</th><th>Période</th><th class="member-only"></th></tr></thead>
+            <tbody id="history"></tbody>
+        </table>
+        <form id="memberForm" class="edit-form member-only">
+            <input id="mName" placeholder="Nom" maxlength="120" required>
+            <input id="mRole" placeholder="Rôle (Chant…)" maxlength="120">
+            <input id="mPeriods" placeholder="1992–1993 | 2004 – présent" maxlength="200">
+            <button class="theme-btn" id="mSave">Ajouter le membre</button>
+            <button type="reset" class="theme-btn">Vider</button>
+        </form>
+
+        <div class="section-title">Logos</div>
+        <div class="gallery-grid" id="logo"></div>
+        <label class="edit-form member-only">Ajouter des logos
+            <input type="file" data-kind="logo" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <div class="section-title">Photos</div>
+        <div class="gallery-grid" id="photo"></div>
+        <label class="edit-form member-only">Ajouter des photos
+            <input type="file" data-kind="photo" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <p id="msg" role="status"></p>
+    </div>
+</div>
+
+<script>
+(function () {
+    const body        = document.body;
+    const btnDark     = document.getElementById('themeDark');
+    const btnLight    = document.getElementById('themeLight');
+    const btnColor    = document.getElementById('themeColor');
+    const btnNoel     = document.getElementById('themeNoel');
+    const btnStranger = document.getElementById('themeStranger');
+    const map = { dark: btnDark, light: btnLight, color: btnColor, noel: btnNoel, stranger: btnStranger };
+
+    function setTheme(t) {
+        body.className = (t === 'dark') ? '' : 'theme-' + t;
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+        if (map[t]) map[t].classList.add('active');
+        try { localStorage.setItem('theme', t); } catch (e) {}
+    }
+
+    let saved = 'dark';
+    try { saved = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+    setTheme(saved);
+
+    const now   = new Date();
+    const month = now.getMonth();
+    const day   = now.getDate();
+    const isNoel     = month === 11 && day >= 1 && day <= 24;
+    const isStranger = (month === 11 && day >= 25) || (month === 0 && day === 1);
+    if (btnNoel)     btnNoel.style.display     = isNoel     ? 'inline-block' : 'none';
+    if (btnStranger) btnStranger.style.display = isStranger ? 'inline-block' : 'none';
+
+    btnDark.addEventListener('click',     () => setTheme('dark'));
+    btnLight.addEventListener('click',    () => setTheme('light'));
+    btnColor.addEventListener('click',    () => setTheme('color'));
+    btnNoel.addEventListener('click',     () => setTheme('noel'));
+    btnStranger.addEventListener('click', () => setTheme('stranger'));
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="groupe.js"></script>
+
+</body>
+</html>

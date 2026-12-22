@@ -9,3 +9,7 @@ dialog h2 { margin-top: 0; font-size: 1.2rem; }
 dialog label { display: block; margin-bottom: 10px; font-size: .9rem; }
 dialog input, dialog textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; font: inherit; border-radius: 5px; border: 1px solid #555; background: #fff; color: #111; }
 dialog .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.connected label.member-only, .connected form.member-only { display: flex !important; }
+.connected th.member-only { display: table-cell !important; }
+.edit-form { flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.edit-form input, .edit-form select { padding: 8px; border-radius: 5px; border: 1px solid #555; background: #fff; color: #111; }

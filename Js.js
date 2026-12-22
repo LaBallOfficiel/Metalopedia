@@ -20,7 +20,7 @@ async function loadBands() {
         genre: b.genres,
         anecdote: b.anecdote,
         membres: b.members,
-        detailPage: b.name === "Mayhem" ? "Mayhem.html" : null // provisoire, jusqu'à l'étape 4
+        detailPage: `groupe.html?id=${encodeURIComponent(b.id)}`
     }));
 }
 
