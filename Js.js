@@ -351,29 +351,57 @@ document.addEventListener("DOMContentLoaded", async () => {
     fill(paysFilter, [...new Set(bands.map(countryOf).filter(Boolean))].sort());
     fill(anneeFilter, [...new Set(bands.map(b => b.year).filter(Boolean))].sort((a, b) => a - b));
 
-    // genres les plus fréquents en premier
+    // genres regroupés par famille : une ligne de familles, puis leurs sous-genres
+    const families = [
+        ["Heavy / Power", /heavy|power|speed|glam|hair|nwobhm|neoclass|hard rock/i],
+        ["Thrash", /thrash|groove|crossover/i],
+        ["Death / Grind", /death|grind|brutal/i],
+        ["Black", /black|viking|pagan/i],
+        ["Doom / Stoner", /doom|stoner|sludge|drone/i],
+        ["Core", /core/i],
+        ["Prog", /prog|djent|math/i],
+        ["Folk / Sympho / Gothic", /folk|symph|goth|celtic|pirate|opera|medieval/i],
+        ["Nu / Indus / Alternatif", /\bnu\b|alternative|industrial|rap/i]
+    ];
     const count = new Map();
     bands.forEach(b => genresOf(b).forEach(g => count.set(g, (count.get(g) || 0) + 1)));
-    ["", ...[...count.keys()].sort((a, b) => count.get(b) - count.get(a))].forEach(g => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip" + (g === "" ? " active" : "");
-        chip.textContent = g || "Tous";
-        chip.onclick = () => {
-            genre = g;
-            document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
-            apply();
-        };
-        $("chips").appendChild(chip);
-    });
-    $("chipsLeft").onclick = () => $("chips").scrollBy({ left: -300, behavior: "smooth" });
-    $("chipsRight").onclick = () => $("chips").scrollBy({ left: 300, behavior: "smooth" });
+    const genres = [...count.keys()].sort((a, b) => count.get(b) - count.get(a));
+    const others = genres.filter(g => !families.some(([, re]) => re.test(g)));
+    const groups = families.map(([label, re]) => ({ label, list: genres.filter(g => re.test(g)) }))
+        .concat({ label: "Autres", list: others })
+        .filter(f => f.list.length);
+    let family = null;
+
+    function chip(label, active, onclick) {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "chip" + (active ? " active" : "");
+        el.textContent = label;
+        el.onclick = onclick;
+        return el;
+    }
+    function pick(f, g) {
+        family = f;
+        genre = g;
+        drawChips();
+        apply();
+    }
+    function drawChips() {
+        $("chips").replaceChildren(chip("Tous", !family, () => pick(null, "")),
+            ...groups.map(f => chip(f.label, family === f, () => pick(f, ""))));
+        $("subchips").hidden = !family;
+        $("subchips").replaceChildren(...(family ? [
+            chip("Tout " + family.label, !genre, () => pick(family, "")),
+            ...family.list.map(g => chip(`${g} (${count.get(g)})`, genre === g, () => pick(family, g)))
+        ] : []));
+    }
+    drawChips();
 
     function apply() {
         const text = searchBar.value.trim().toLowerCase();
         shown = bands.filter(b =>
             b.name.toLowerCase().includes(text) &&
-            (!genre || genresOf(b).includes(genre)) &&
+            (genre ? genresOf(b).includes(genre) : !family || genresOf(b).some(g => family.list.includes(g))) &&
             (paysFilter.value === "allPays" || countryOf(b) === paysFilter.value) &&
             (anneeFilter.value === "allAnnees" || b.year == anneeFilter.value) &&
             (statusFilter.value === "allStatus" || (statusFilter.value === "actif") === (b.yearEnd === null)) &&
@@ -428,7 +456,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // ---------- Fiche d'un groupe ----------
     function openBand(b) {
-        $("viewBody").innerHTML = `
+        $("viewBody").innerHTML = `<div class="view-cols"><section>
             <div class="thumb">${thumb(b)}</div>
             <div class="band-header"><h2>${esc(b.name)}</h2>${star(b)}</div>
             <p><strong>Origine :</strong> ${esc(b.origin)}</p>
@@ -439,7 +467,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             <div class="row">
                 <a href="${b.detailPage}" class="theme-btn">Page détail</a>
                 <button type="button" class="theme-btn edit-btn" data-id="${esc(b.id)}">Modifier</button>
-            </div>`;
+            </div></section><aside class="reviews"></aside></div>`;
+        showReviews(b.id, $("viewBody").querySelector(".reviews"));
         $("viewDialog").showModal();
     }
 

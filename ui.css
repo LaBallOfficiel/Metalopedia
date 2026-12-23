@@ -134,3 +134,38 @@ body .sidebar .counter, body .sidebar #countNumber { background: none; border: 0
 html body[class] .sidebar .counter { background: none !important; border: 0 !important; box-shadow: none; color: var(--muted) !important; }
 html body #viewDialog .band-header { flex-direction: row !important; flex-wrap: nowrap; }
 html body #viewDialog .band-header .favorite-btn { position: static !important; align-self: center; margin: 0; width: auto; }
+
+/* genres : tout est visible, sans flèches */
+.chips-bar { display: block; }
+#chips, #subchips { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; }
+#subchips[hidden] { display: none; }
+#subchips { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); max-height: 26vh; overflow-y: auto; }
+#subchips .chip { font-size: .78rem; padding: 5px 9px; }
+@media (max-width: 700px) {
+    .chips-bar { position: static; }
+    .chip { font-size: .8rem; padding: 6px 9px; }
+}
+
+/* fiche : infos à gauche, avis à droite */
+html body #viewDialog { width: min(94vw, 960px); }
+.view-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; }
+.reviews { border-left: 1px solid var(--line); padding-left: 24px; padding-top: 32px; }
+.reviews h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; }
+.average { color: var(--accent); font-size: .9rem; }
+.muted { color: var(--muted); font-size: .85rem; }
+.review-form input:not([type=radio]), .review-form textarea { box-sizing: border-box; width: 100%; margin-bottom: 8px; padding: 8px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 2px; font: inherit; font-size: .9rem; resize: vertical; }
+.rate { display: flex; flex-direction: row-reverse; justify-content: flex-end; margin-bottom: 8px; }
+.rate input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rate label { cursor: pointer; font-size: 1.7rem; padding: 0 2px; color: var(--line); }
+.rate input:checked ~ label, .rate label:hover, .rate label:hover ~ label { color: var(--accent); }
+.rate input:focus-visible + label { outline: 2px solid var(--accent); }
+.reviews ul { list-style: none; margin: 16px 0 0; padding: 0; }
+.reviews li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.reviews li div { display: flex; justify-content: space-between; gap: 8px; }
+.reviews li p { margin: 6px 0; white-space: pre-wrap; }
+.stars { color: var(--accent); white-space: nowrap; }
+.stars .off { color: var(--line); }
+@media (max-width: 760px) {
+    .view-cols { grid-template-columns: 1fr; }
+    .reviews { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
+}

@@ -93,7 +93,7 @@
             ? await db.from("bands").update(row).eq("id", editing.id).eq("updated_at", editing.updated_at).select()
             : await db.from("bands").insert(row).select();
         $("saveBtn").disabled = false;
-        if (error) return say("bandMsg", error.code === "23505" ? "Ce groupe existe déjà." : error.message);
+        if (error) return say("bandMsg", error.code === "23505" && !error.message.startsWith("DOUBLON") ? "Ce groupe existe déjà." : error.message);
         if (!data.length) return say("bandMsg", "Quelqu'un a modifié cette fiche entre-temps. Fermez puis rouvrez-la.");
         location.reload();
     };
