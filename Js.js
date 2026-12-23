@@ -399,22 +399,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         return `<span class="thumb-name">${esc(b.name)}</span>`;
     }
-    const hue = name => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-    const star = b => `<button type="button" class="favorite-btn ${favorites.includes(b.name) ? "active" : ""}" data-band="${esc(b.name)}" aria-label="Favori">⭐</button>`;
+    const star = b => `<button type="button" class="favorite-btn ${favorites.includes(b.name) ? "active" : ""}" data-band="${esc(b.name)}" aria-label="Favori">★</button>`;
 
     function renderMore() {
         const next = shown.slice(rendered, rendered + BATCH);
         list.insertAdjacentHTML("beforeend", next.map(b => `
             <article class="card" data-id="${esc(b.id)}">
-                <button type="button" class="thumb" style="--hue:${hue(b.name)}" aria-label="${esc(b.name)}">
-                    ${thumb(b)}<span class="badge">${esc(period(b))}</span>
+                <button type="button" class="thumb" aria-label="${esc(b.name)}">
+                    ${thumb(b)}
+                    <span class="sleeve-foot"><span>${esc(b.year ?? "?")}${b.yearEnd ? "–" + esc(b.yearEnd) : ""}</span><span>${esc(countryOf(b))}</span></span>
                 </button>
                 <div class="meta">
-                    <div class="avatar" style="--hue:${hue(b.name)}">${esc([...b.name][0])}</div>
                     <div class="meta-text">
                         <h3>${esc(b.name)}</h3>
-                        <p>${esc(genresOf(b).join(", "))}</p>
-                        <p>${esc(b.origin)}</p>
+                        <p>${esc(genresOf(b).join(" / "))}</p>
                     </div>
                     ${star(b)}
                 </div>
@@ -431,7 +429,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // ---------- Fiche d'un groupe ----------
     function openBand(b) {
         $("viewBody").innerHTML = `
-            <div class="thumb" style="--hue:${hue(b.name)}">${thumb(b)}</div>
+            <div class="thumb">${thumb(b)}</div>
             <div class="band-header"><h2>${esc(b.name)}</h2>${star(b)}</div>
             <p><strong>Origine :</strong> ${esc(b.origin)}</p>
             <p><strong>Période d'activité :</strong> ${esc(period(b))}</p>

@@ -7,6 +7,8 @@
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="Style.css">
     <link rel="stylesheet" href="membres.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
     <link rel="stylesheet" href="ui.css">
 </head>
 <body>
@@ -14,26 +16,26 @@
 <div class="topbar">
     <div class="brand">
         <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
-        <a href="index.html">🤘 Melalopedia</a>
+        <a href="index.html">Melalopedia</a>
     </div>
     <div class="search-container">
         <input type="search" id="searchBar" placeholder="Rechercher un groupe…">
         <button id="clearSearch" class="clear-btn" aria-label="Effacer">✕</button>
     </div>
     <div class="members-bar">
-        <button id="addBtn" class="theme-btn member-only">➕ Ajouter</button>
-        <button id="importBtn" class="theme-btn member-only">📥 Importer</button>
-        <button id="loginBtn" class="theme-btn">🔑 Se connecter</button>
+        <button id="addBtn" class="theme-btn member-only">Ajouter</button>
+        <button id="importBtn" class="theme-btn member-only">Importer</button>
+        <button id="loginBtn" class="theme-btn">Se connecter</button>
         <button id="logoutBtn" class="theme-btn member-only">Se déconnecter</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
 </div>
 
 <nav class="sidebar">
-    <button id="homeBtn" class="nav-item active">🏠 Accueil</button>
-    <button id="favoritesBtn" class="nav-item">⭐ Favoris</button>
-    <button id="randomBtn" class="nav-item">🎲 Au hasard</button>
-    <button id="firstBtn" class="nav-item">⏮ Premier groupe</button>
+    <button id="homeBtn" class="nav-item active">Accueil</button>
+    <button id="favoritesBtn" class="nav-item">Favoris</button>
+    <button id="randomBtn" class="nav-item">Au hasard</button>
+    <button id="firstBtn" class="nav-item">Premier groupe</button>
     <hr>
     <h4>Filtres</h4>
     <select id="paysFilter"><option value="allPays">Tous les pays</option></select>
@@ -46,11 +48,11 @@
     <hr>
     <h4>Thème</h4>
     <div class="theme-selector">
-        <button id="themeDark" class="theme-btn active">🌙 Sombre</button>
-        <button id="themeLight" class="theme-btn">☀️ Clair</button>
-        <button id="themeColor" class="theme-btn">🎨 Coloré</button>
-        <button id="themeNoel" class="theme-btn">🎄 Noël</button>
-        <button id="themeStranger" class="theme-btn">🔦 Stranger Things</button>
+        <button id="themeDark" class="theme-btn active">Sombre</button>
+        <button id="themeLight" class="theme-btn">Clair</button>
+        <button id="themeColor" class="theme-btn">Coloré</button>
+        <button id="themeNoel" class="theme-btn">Noël</button>
+        <button id="themeStranger" class="theme-btn">Stranger Things</button>
     </div>
     <p class="counter">Groupes affichés : <span id="countNumber">0</span></p>
 </nav>
