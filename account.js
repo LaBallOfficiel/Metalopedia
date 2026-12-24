@@ -1,0 +1,137 @@
+// Menu de compte, thèmes et fenêtres communes à toutes les pages
+(() => {
+    const $ = id => document.getElementById(id);
+    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const ICONS = {
+        user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20c0-4 4-6 8-6s8 2 8 6",
+        add: "M12 5v14M5 12h14",
+        imp: "M12 4v11m0 0-4-4m4 4 4-4M5 20h14",
+        out: "M14 4h5v16h-5M4 12h11m0 0-4-4m4 4-4 4",
+        look: "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z",
+        next: "m9 6 6 6-6 6", back: "m15 6-6 6 6 6"
+    };
+    const themes = [["dark", "themeDark", "Sombre"], ["light", "themeLight", "Clair"], ["color", "themeColor", "Coloré"],
+        ["noel", "themeNoel", "Noël"], ["stranger", "themeStranger", "Stranger Things"]];
+
+    document.querySelector(".members-bar").innerHTML = `
+        <button id="loginBtn" class="theme-btn">Se connecter</button>
+        <button id="accountBtn" class="avatar" aria-label="Menu du compte" aria-haspopup="true" aria-expanded="false">⋮</button>
+        <div id="accountMenu" class="menu" hidden>
+            <div data-view="main">
+                <div class="menu-head member-only"><span class="avatar" id="menuAvatar"></span><strong id="menuName"></strong></div>
+                <a class="member-only" href="profil.html">${icon(ICONS.user)}Votre profil</a>
+                <button id="addBtn" class="member-only">${icon(ICONS.add)}Ajouter</button>
+                <button id="importBtn" class="member-only">${icon(ICONS.imp)}Importer</button>
+                <button id="logoutBtn" class="member-only">${icon(ICONS.out)}Se déconnecter</button>
+                <button data-go="themes">${icon(ICONS.look)}<span>Apparence : <span id="themeName"></span></span>${icon(ICONS.next)}</button>
+            </div>
+            <div data-view="themes" hidden>
+                <button data-go="main">${icon(ICONS.back)}Apparence</button>
+                ${themes.map(([, id, label]) => `<button id="${id}" class="theme-choice">${label}</button>`).join("")}
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>`;
+
+    document.body.insertAdjacentHTML("beforeend", `
+<dialog id="authDialog">
+    <h2>Connexion</h2>
+    <form id="authForm">
+        <label>E-mail<input type="email" id="email" autocomplete="email" required></label>
+        <label>Mot de passe<input type="password" id="password" autocomplete="current-password" minlength="6" required></label>
+        <div class="row">
+            <button class="theme-btn" value="login">Se connecter</button>
+            <button class="theme-btn" value="signup">Créer un compte</button>
+        </div>
+    </form>
+    <div class="row">
+        <button type="button" class="theme-btn" data-provider="google">Continuer avec Google</button>
+        <button type="button" class="theme-btn" data-provider="discord">Continuer avec Discord</button>
+    </div>
+    <div class="row">
+        <button type="button" class="theme-btn" id="forgotBtn">Mot de passe oublié</button>
+        <button type="button" class="theme-btn" data-close>Fermer</button>
+    </div>
+    <p id="authMsg" role="status"></p>
+</dialog>
+<dialog id="bandDialog">
+    <h2 id="bandTitle"></h2>
+    <form id="bandForm">
+        <label>Nom<input id="fName" maxlength="120" required></label>
+        <label>Origine (ville, pays)<input id="fOrigin" maxlength="120"></label>
+        <label>Année de formation<input id="fYear" type="number" min="1900" max="2100"></label>
+        <label>Année de séparation (vide si actif)<input id="fYearEnd" type="number" min="1900" max="2100"></label>
+        <label>Genres (séparés par des virgules)<input id="fGenres"></label>
+        <label>Membres actuels (séparés par des virgules)<input id="fMembers"></label>
+        <label>Anecdote<textarea id="fAnecdote" rows="4" maxlength="2000"></textarea></label>
+        <div class="row">
+            <button class="theme-btn" id="saveBtn">Enregistrer</button>
+            <button type="button" class="theme-btn" data-close>Annuler</button>
+        </div>
+    </form>
+    <p id="bandMsg" role="status"></p>
+</dialog>`);
+
+    // ---------- Ouverture du menu ----------
+    const menu = $("accountMenu"), button = $("accountBtn");
+    const view = name => menu.querySelectorAll("[data-view]").forEach(v => { v.hidden = v.dataset.view !== name; });
+    const open = on => { menu.hidden = !on; button.setAttribute("aria-expanded", on); if (on) view("main"); };
+    button.onclick = () => open(menu.hidden);
+    menu.addEventListener("click", e => {
+        const go = e.target.closest("[data-go]");
+        if (go) view(go.dataset.go);
+        else if (e.target.closest("#addBtn, #importBtn, #logoutBtn")) open(false);
+    });
+    document.addEventListener("click", e => { if (!e.target.closest(".members-bar")) open(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+
+    // ---------- Thèmes ----------
+    function setTheme(name) {
+        const found = themes.find(t => t[0] === name) || themes[0];
+        document.body.classList.remove(...themes.map(t => "theme-" + t[0]));
+        if (found[0] !== "dark") document.body.classList.add("theme-" + found[0]);
+        themes.forEach(([t, id]) => $(id).classList.toggle("active", t === found[0]));
+        $("themeName").textContent = found[2];
+    }
+    let saved = "dark";
+    try { saved = localStorage.getItem("theme") || "dark"; } catch (e) {}
+    setTheme(saved);
+    themes.forEach(([name, id]) => $(id).onclick = () => {
+        setTheme(name);
+        try { localStorage.setItem("theme", name); } catch (e) {}
+    });
+    // thèmes saisonniers : Noël du 1er au 24 décembre, Stranger Things du 25 au 1er janvier
+    const now = new Date(), month = now.getMonth(), day = now.getDate();
+    $("themeNoel").hidden = !(month === 11 && day <= 24);
+    $("themeStranger").hidden = !((month === 11 && day >= 25) || (month === 0 && day === 1));
+
+    // ---------- Photo et pseudo ----------
+    window.paintAvatar = (el, url, name) => {
+        if (url && /^https:\/\//.test(url)) {
+            const img = new Image();
+            img.alt = "";
+            img.referrerPolicy = "no-referrer";
+            img.src = url;
+            el.replaceChildren(img);
+        } else el.textContent = (name || "?").charAt(0).toUpperCase();
+    };
+
+    async function showUser(session) {
+        document.documentElement.classList.toggle("connected", !!session);
+        if (!session) { button.textContent = "⋮"; button.classList.remove("has-user"); return; }
+        const user = session.user;
+        let { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+        // première connexion : on crée le profil (pseudo neutre, pas le nom Google)
+        if (!profile) ({ data: profile } = await db.from("profiles").insert({ id: user.id }).select().maybeSingle());
+        const name = profile?.username || "Mon compte";
+        const url = profile?.avatar_url || user.user_metadata?.avatar_url; // photo Google/Discord : visible par vous seul
+        button.classList.add("has-user");
+        paintAvatar(button, url, name);
+        paintAvatar($("menuAvatar"), url, name);
+        $("menuName").textContent = name;
+    }
+    // setTimeout : pas d'appel à la base directement dans ce rappel (blocage supabase-js)
+    db.auth.onAuthStateChange((event, session) => {
+        if (event !== "TOKEN_REFRESHED") setTimeout(() => showUser(session), 0);
+    });
+    window.refreshAccount = async () => showUser((await db.auth.getSession()).data.session);
+})();

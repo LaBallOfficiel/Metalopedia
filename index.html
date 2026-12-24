@@ -22,13 +22,7 @@
         <input type="search" id="searchBar" placeholder="Rechercher un groupe…">
         <button id="clearSearch" class="clear-btn" aria-label="Effacer">✕</button>
     </div>
-    <div class="members-bar">
-        <button id="addBtn" class="theme-btn member-only">Ajouter</button>
-        <button id="importBtn" class="theme-btn member-only">Importer</button>
-        <button id="loginBtn" class="theme-btn">Se connecter</button>
-        <button id="logoutBtn" class="theme-btn member-only">Se déconnecter</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
-    </div>
+    <div class="members-bar"></div>
 </div>
 
 <nav class="sidebar">
@@ -38,6 +32,11 @@
     <button id="firstBtn" class="nav-item">Premier groupe</button>
     <hr>
     <h4>Filtres</h4>
+    <details id="genreFilter">
+        <summary id="genreSummary">Tous les genres</summary>
+        <div id="genreList"></div>
+        <button type="button" id="genreClear">Tout décocher</button>
+    </details>
     <select id="paysFilter"><option value="allPays">Tous les pays</option></select>
     <select id="anneeFilter"><option value="allAnnees">Toutes les années</option></select>
     <select id="statusFilter">
@@ -45,22 +44,14 @@
         <option value="actif">Actifs</option>
         <option value="separe">Séparés</option>
     </select>
-    <hr>
-    <h4>Thème</h4>
-    <div class="theme-selector">
-        <button id="themeDark" class="theme-btn active">Sombre</button>
-        <button id="themeLight" class="theme-btn">Clair</button>
-        <button id="themeColor" class="theme-btn">Coloré</button>
-        <button id="themeNoel" class="theme-btn">Noël</button>
-        <button id="themeStranger" class="theme-btn">Stranger Things</button>
-    </div>
     <p class="counter">Groupes affichés : <span id="countNumber">0</span></p>
 </nav>
 
 <main>
     <div class="chips-bar">
-        <div id="chips" aria-label="Familles de genres"></div>
-        <div id="subchips" aria-label="Sous-genres" hidden></div>
+        <button id="chipsLeft" class="icon-btn" aria-label="Genres précédents">‹</button>
+        <div id="chips"></div>
+        <button id="chipsRight" class="icon-btn" aria-label="Genres suivants">›</button>
     </div>
     <div id="list"></div>
     <div id="sentinel"></div>
@@ -96,47 +87,9 @@
     <div class="stranger-grid" id="strangerGrid"></div>
 </div>
 
-<dialog id="authDialog">
-    <h2>Connexion</h2>
-    <form id="authForm">
-        <label>E-mail<input type="email" id="email" autocomplete="email" required></label>
-        <label>Mot de passe<input type="password" id="password" autocomplete="current-password" minlength="6" required></label>
-        <div class="row">
-            <button class="theme-btn" value="login">Se connecter</button>
-            <button class="theme-btn" value="signup">Créer un compte</button>
-        </div>
-    </form>
-    <div class="row">
-        <button type="button" class="theme-btn" data-provider="google">Continuer avec Google</button>
-        <button type="button" class="theme-btn" data-provider="discord">Continuer avec Discord</button>
-    </div>
-    <div class="row">
-        <button type="button" class="theme-btn" id="forgotBtn">Mot de passe oublié</button>
-        <button type="button" class="theme-btn" data-close>Fermer</button>
-    </div>
-    <p id="authMsg" role="status"></p>
-</dialog>
-
-<dialog id="bandDialog">
-    <h2 id="bandTitle"></h2>
-    <form id="bandForm">
-        <label>Nom<input id="fName" maxlength="120" required></label>
-        <label>Origine (ville, pays)<input id="fOrigin" maxlength="120"></label>
-        <label>Année de formation<input id="fYear" type="number" min="1900" max="2100"></label>
-        <label>Année de séparation (vide si actif)<input id="fYearEnd" type="number" min="1900" max="2100"></label>
-        <label>Genres (séparés par des virgules)<input id="fGenres"></label>
-        <label>Membres actuels (séparés par des virgules)<input id="fMembers"></label>
-        <label>Anecdote<textarea id="fAnecdote" rows="4" maxlength="2000"></textarea></label>
-        <div class="row">
-            <button class="theme-btn" id="saveBtn">Enregistrer</button>
-            <button type="button" class="theme-btn" data-close>Annuler</button>
-        </div>
-    </form>
-    <p id="bandMsg" role="status"></p>
-</dialog>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="account.js"></script>
 <script src="avis.js"></script>
 <script src="Js.js"></script>
 <script src="membres.js"></script>

@@ -9,6 +9,13 @@ async function showReviews(bandId, box) {
     if (error) { box.innerHTML = "<h3>Avis</h3><p class='muted'>Les avis sont indisponibles pour l'instant.</p>"; return; }
 
     const me = auth.session?.user.id;
+    // photo et pseudo actuels des auteurs
+    const ids = data.map(r => r.user_id);
+    const people = new Map();
+    if (ids.length) {
+        const res = await db.from("profiles").select("id,username,avatar_url").in("id", ids);
+        (res.data || []).forEach(p => people.set(p.id, p));
+    }
     const mine = data.find(r => r.user_id === me);
     const stars = n => "★".repeat(n) + `<span class="off">${"★".repeat(5 - n)}</span>`;
     const average = data.length ? (data.reduce((s, r) => s + r.rating, 0) / data.length).toFixed(1).replace(".", ",") : null;
@@ -20,7 +27,6 @@ async function showReviews(bandId, box) {
             <div class="rate" role="radiogroup" aria-label="Note">
                 ${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rating" id="rate${n}" value="${n}" ${mine?.rating === n ? "checked" : ""} required><label for="rate${n}" title="${n} / 5">★</label>`).join("")}
             </div>
-            <input name="author" maxlength="30" placeholder="Pseudo (facultatif)" value="${esc(mine?.author ?? "")}">
             <textarea name="comment" maxlength="1000" rows="3" placeholder="Votre commentaire">${esc(mine?.comment ?? "")}</textarea>
             <div class="row">
                 <button class="theme-btn">${mine ? "Modifier mon avis" : "Publier"}</button>
@@ -30,10 +36,15 @@ async function showReviews(bandId, box) {
         </form>` : "<p class='muted'>Connectez-vous pour noter et commenter.</p>"}
         <ul>${data.map(r => `
             <li>
-                <div><strong>${esc(r.author)}</strong><span class="stars" aria-label="${r.rating} sur 5">${stars(r.rating)}</span></div>
+                <div><a class="who" href="profil.html?id=${encodeURIComponent(r.user_id)}"><span class="avatar small" data-user="${esc(r.user_id)}"></span><strong>${esc(people.get(r.user_id)?.username || r.author)}</strong></a><span class="stars" aria-label="${r.rating} sur 5">${stars(r.rating)}</span></div>
                 ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}
                 <small class="muted">${new Date(r.updated_at).toLocaleDateString("fr-FR")}</small>
             </li>`).join("") || "<li class='muted'>Aucun avis pour l'instant.</li>"}</ul>`;
+
+    box.querySelectorAll("[data-user]").forEach(el => {
+        const p = people.get(el.dataset.user);
+        paintAvatar(el, p?.avatar_url, p?.username);
+    });
 
     const form = box.querySelector("form");
     if (!form) return;
@@ -47,7 +58,6 @@ async function showReviews(bandId, box) {
             band_id: bandId,
             user_id: me,
             rating: Number(form.elements.rating.value),
-            author: form.elements.author.value.trim(),
             comment: form.elements.comment.value.trim()
         }, { onConflict: "band_id,user_id" });
         button.disabled = false;

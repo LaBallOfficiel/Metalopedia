@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil – Melalopedia</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="membres.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+    <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand"><a href="index.html">Melalopedia</a></div>
+    <div class="members-bar"></div>
+</div>
+
+<main class="profile-page">
+    <div class="profile-head">
+        <span class="avatar big" id="pAvatar"></span>
+        <div>
+            <h1 id="pName">Chargement…</h1>
+            <p id="pBio"></p>
+            <button class="theme-btn" id="editBtn" hidden>Personnaliser</button>
+        </div>
+    </div>
+
+    <form id="profileForm" class="review-form" hidden>
+        <label>Photo de profil<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Pseudo<input name="username" maxlength="30" required></label>
+        <label>Description<textarea name="bio" rows="3" maxlength="300"></textarea></label>
+        <label class="check"><input type="checkbox" name="public"> Mes favoris sont visibles par tout le monde</label>
+        <div class="row">
+            <button class="theme-btn">Enregistrer</button>
+            <button type="button" class="theme-btn" id="cancelBtn">Annuler</button>
+        </div>
+        <p class="muted" id="pMsg" role="status"></p>
+    </form>
+
+    <h2>Favoris <span class="muted" id="favState"></span></h2>
+    <ul class="plain favs" id="pFavs"></ul>
+    <h2>Notes et commentaires</h2>
+    <ul class="plain" id="pReviews"></ul>
+    <h2>Dernières modifications</h2>
+    <ul class="plain" id="pActivity"></ul>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="profil.js"></script>
+<script src="membres.js"></script>
+</body>
+</html>

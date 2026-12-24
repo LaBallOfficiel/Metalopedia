@@ -1,7 +1,7 @@
 // Connexion, ajout / modification de groupes et import JSON
 (() => {
     const $ = id => document.getElementById(id);
-    const here = location.origin + location.pathname;
+    const here = new URL("./", location.href).href; // retour à l'accueil après connexion
     const say = (id, text) => { $(id).textContent = text; };
     const list = v => v.split(",").map(s => s.trim()).filter(Boolean);
     let editing = null; // fiche en cours de modification (null = nouveau groupe)
@@ -93,7 +93,7 @@
             ? await db.from("bands").update(row).eq("id", editing.id).eq("updated_at", editing.updated_at).select()
             : await db.from("bands").insert(row).select();
         $("saveBtn").disabled = false;
-        if (error) return say("bandMsg", error.code === "23505" && !error.message.startsWith("DOUBLON") ? "Ce groupe existe déjà." : error.message);
+        if (error) return say("bandMsg", error.message.startsWith("DOUBLON") ? error.message + " Si c'est un autre groupe, précisez le pays, l'année et les membres." : error.code === "23505" && !error.message.startsWith("DOUBLON") ? "Ce groupe existe déjà." : error.message);
         if (!data.length) return say("bandMsg", "Quelqu'un a modifié cette fiche entre-temps. Fermez puis rouvrez-la.");
         location.reload();
     };

@@ -15,13 +15,7 @@
 
 <div class="topbar">
     <div class="brand"><a href="index.html">Melalopedia</a></div>
-    <div class="theme-selector">
-        <button id="themeDark" class="theme-btn active">Sombre</button>
-        <button id="themeLight" class="theme-btn">Clair</button>
-        <button id="themeColor" class="theme-btn">Coloré</button>
-        <button id="themeNoel" class="theme-btn">Noel</button>
-        <button id="themeStranger" class="theme-btn">Stranger Things</button>
-    </div>
+    <div class="members-bar"></div>
 </div>
 
 <div class="detail-page">
@@ -29,7 +23,7 @@
     <div class="band-detail">
         <h1 id="name">Chargement…</h1>
         <div id="infos"></div>
-        <p id="hint">Pour compléter cette fiche, connectez-vous depuis le répertoire.</p>
+        <p id="hint">Pour compléter cette fiche, connectez-vous.</p>
 
         <div class="section-title">Écouter</div>
         <div class="streaming-grid" id="streaming"></div>
@@ -67,45 +61,11 @@
     </div>
 </div>
 
-<script>
-(function () {
-    const body        = document.body;
-    const btnDark     = document.getElementById('themeDark');
-    const btnLight    = document.getElementById('themeLight');
-    const btnColor    = document.getElementById('themeColor');
-    const btnNoel     = document.getElementById('themeNoel');
-    const btnStranger = document.getElementById('themeStranger');
-    const map = { dark: btnDark, light: btnLight, color: btnColor, noel: btnNoel, stranger: btnStranger };
-
-    function setTheme(t) {
-        body.className = (t === 'dark') ? '' : 'theme-' + t;
-        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-        if (map[t]) map[t].classList.add('active');
-        try { localStorage.setItem('theme', t); } catch (e) {}
-    }
-
-    let saved = 'dark';
-    try { saved = localStorage.getItem('theme') || 'dark'; } catch (e) {}
-    setTheme(saved);
-
-    const now   = new Date();
-    const month = now.getMonth();
-    const day   = now.getDate();
-    const isNoel     = month === 11 && day >= 1 && day <= 24;
-    const isStranger = (month === 11 && day >= 25) || (month === 0 && day === 1);
-    if (btnNoel)     btnNoel.style.display     = isNoel     ? 'inline-block' : 'none';
-    if (btnStranger) btnStranger.style.display = isStranger ? 'inline-block' : 'none';
-
-    btnDark.addEventListener('click',     () => setTheme('dark'));
-    btnLight.addEventListener('click',    () => setTheme('light'));
-    btnColor.addEventListener('click',    () => setTheme('color'));
-    btnNoel.addEventListener('click',     () => setTheme('noel'));
-    btnStranger.addEventListener('click', () => setTheme('stranger'));
-})();
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="account.js"></script>
 <script src="groupe.js"></script>
+<script src="membres.js"></script>
 
 </body>
 </html>

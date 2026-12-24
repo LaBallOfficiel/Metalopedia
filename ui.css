@@ -169,3 +169,59 @@ html body #viewDialog { width: min(94vw, 960px); }
     .view-cols { grid-template-columns: 1fr; }
     .reviews { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
 }
+
+/* barre de genres à flèches */
+.chips-bar { display: flex; }
+#chips { flex-wrap: nowrap; overflow-x: auto; }
+@media (max-width: 700px) { .chips-bar { position: sticky; } }
+
+/* genres à cocher dans les filtres */
+#genreFilter { margin-bottom: 8px; font-size: .85rem; }
+#genreFilter summary { cursor: pointer; padding: 7px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--panel); }
+#genreFilter summary::after { content: "▾"; float: right; }
+#genreFilter[open] summary::after { content: "▴"; }
+#genreList { max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-top: 0; padding: 4px 0; }
+#genreList label { display: flex; gap: 8px; align-items: center; padding: 4px 10px; cursor: pointer; }
+#genreList label:hover { background: var(--hover); }
+#genreList input { accent-color: var(--accent); margin: 0; flex: none; }
+#genreClear { background: none; border: 0; padding: 5px 2px; color: var(--muted); cursor: pointer; text-decoration: underline; font: inherit; }
+
+/* menu de compte */
+.members-bar { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; margin: 0; }
+.topbar .members-bar { margin-left: auto; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: var(--panel); color: var(--text); font-weight: 700; cursor: pointer; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.has-user { background: var(--accent); color: #fff; }
+.avatar.small { width: 24px; height: 24px; font-size: .72rem; cursor: inherit; }
+.avatar.big { width: 112px; height: 112px; font-size: 2.6rem; cursor: default; }
+.menu { position: absolute; top: calc(100% + 10px); right: 0; z-index: 300; width: 260px; max-height: 80vh; overflow-y: auto; padding: 6px 0; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+.menu[hidden], .menu [hidden] { display: none !important; }
+.menu a, .menu button:not(.avatar) { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 10px 16px; margin: 0; background: none; border: 0; color: inherit; font: inherit; font-size: .9rem; text-align: left; text-decoration: none; cursor: pointer; }
+.menu a:hover, .menu button:hover { background: var(--hover); }
+.menu svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.menu button[data-go] > span { flex: 1; }
+.menu .theme-choice.active::after { content: "✓"; margin-left: auto; color: var(--accent); }
+.menu-head { display: flex; align-items: center; gap: 12px; padding: 8px 16px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; overflow-wrap: anywhere; }
+html:not(.connected) .menu .member-only { display: none !important; }
+html.connected .menu a.member-only, html.connected .menu button.member-only, html.connected .menu .menu-head { display: flex !important; }
+
+/* profil */
+.profile-page { margin: 0 auto !important; max-width: 760px; padding: 24px 16px 60px; }
+.profile-head { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.profile-head h1 { margin: 0 0 4px; font: 700 2.4rem/1.1 "Grenze Gotisch", serif; overflow-wrap: anywhere; }
+.profile-head p { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-page h2 { margin: 30px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-size: 1.1rem; }
+.profile-page a { color: var(--text); }
+#profileForm { margin-top: 18px; }
+#profileForm label { display: block; font-size: .85rem; }
+#profileForm label.check { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+#profileForm label.check input { width: auto; margin: 0; }
+.plain { list-style: none; margin: 0; padding: 0; }
+.plain li { padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.plain li div { display: flex; justify-content: space-between; gap: 10px; }
+.plain li p { margin: 5px 0; }
+.favs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0 16px; }
+.reviews .who { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; min-width: 0; }
+.topbar .members-bar { overflow: visible; max-width: none; }
+.sidebar #genreFilter { margin: 0 12px 8px 16px; }
+.menu .menu-head .avatar { background: var(--accent); color: #fff; }
