@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="membres.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="ui.css">
 </head>
 <body>
@@ -24,7 +25,7 @@
         <div class="profile-head">
             <span class="avatar big" id="pAvatar"></span>
             <div class="profile-id">
-                <h1 id="pName">Chargement…</h1>
+                <div class="name-line"><h1 id="pName">Chargement…</h1><span class="socials" id="pSocials"></span></div>
                 <p id="pBio"></p>
             </div>
             <button class="theme-btn" id="editBtn" hidden>Personnaliser</button>
@@ -36,12 +37,16 @@
         <label>Pseudo<input name="username" maxlength="30" required></label>
         <label>Description<textarea name="bio" rows="3" maxlength="300"></textarea></label>
         <label class="check"><input type="checkbox" name="public"> Mes favoris sont visibles par tout le monde</label>
+        <fieldset><legend>Réseaux sociaux (visibles par tous)</legend><div class="social-fields" id="socialFields"></div></fieldset>
         <div class="row">
             <button class="theme-btn">Enregistrer</button>
             <button type="button" class="theme-btn" id="cancelBtn">Annuler</button>
         </div>
         <p class="muted" id="pMsg" role="status"></p>
     </form>
+
+    <div id="identities" class="identities" hidden></div>
+    <p><a class="theme-btn wrapped-link" id="wrappedLink" href="wrapped.html" hidden>Voir votre Wrapped</a></p>
 
     <div class="tabs" role="tablist">
         <button role="tab" data-tab="favs" aria-selected="false"><strong id="nFavs">–</strong>Favoris <small id="favState"></small></button>
@@ -59,6 +64,7 @@
 <script src="evenements.js"></script>
 <script src="account.js"></script>
 <script src="wiki.js"></script>
+<script src="social.js"></script>
 <script src="profil.js"></script>
 <script src="membres.js"></script>
 </body>

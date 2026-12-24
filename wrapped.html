@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wrapped – Melalopedia</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="membres.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+    <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand"><a href="index.html">Melalopedia</a></div>
+    <div class="members-bar"></div>
+</div>
+
+<main class="profile-page wrapped">
+    <header>
+        <h1 id="wTitle">Votre Wrapped</h1>
+        <p class="muted" id="wPeriod"></p>
+        <p id="wMsg" role="status">Calcul en cours…</p>
+        <button class="theme-btn wrapped-link" id="shareBtn" hidden>Partager mon Wrapped</button>
+    </header>
+    <div id="wBody"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="evenements.js"></script>
+<script src="account.js"></script>
+<script src="wiki.js"></script>
+<script src="wrapped.js"></script>
+<script src="membres.js"></script>
+</body>
+</html>

@@ -301,3 +301,36 @@ html body #adventCalendar { width: min(94vw, 900px); max-height: 90vh; padding: 
 
 /* un fond uni pour tous les thèmes, y compris Noël */
 html body[class] { background: var(--bg) !important; }
+
+/* réseaux sociaux */
+.name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.profile-head .name-line h1 { margin: 0; }
+.socials { display: flex; flex-wrap: wrap; gap: 4px; }
+.profile-page .socials a, .socials button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; background: none; border: 1px solid var(--line); border-radius: 50%; color: var(--text); text-decoration: none; cursor: pointer; font-size: 1rem; }
+.profile-page .socials a:hover, .socials button:hover { border-color: var(--accent); color: var(--accent); }
+.socials button[data-tip]::after { content: attr(data-tip); position: absolute; top: 110%; padding: 3px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; font: .75rem "Archivo", sans-serif; white-space: nowrap; z-index: 5; }
+#profileForm fieldset { margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 2px; }
+.social-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 12px; }
+.identities { margin-top: 18px; padding: 0 14px 6px; border: 1px solid var(--line); border-radius: 2px; }
+.identities .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.identities li div { align-items: center; }
+.profile-page a.wrapped-link, .wrapped .wrapped-link { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; }
+.wrapped-link[hidden] { display: none !important; }
+
+/* wrapped */
+.wrapped header { text-align: center; }
+.wrapped h1 { margin: 0; font: 700 3.4rem/1 "Grenze Gotisch", serif; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.tile { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 110px; padding: 14px; background: var(--sleeve); border: 1px solid var(--line); border-radius: 3px; text-align: center; overflow-wrap: anywhere; }
+.tile strong { font: 700 2.3rem/1.05 "Grenze Gotisch", serif; }
+.tile span { color: var(--muted); font-size: .85rem; }
+.tile.hero { margin: 20px 0 10px; padding: 30px 14px; border-color: var(--accent); background: repeating-radial-gradient(circle at 100% 0, transparent 0 6px, var(--line) 6px 7px), var(--sleeve); text-shadow: 0 0 8px var(--sleeve); }
+.tile.hero strong { font-size: 3.6rem; color: var(--accent); }
+.bars > div { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 30px; align-items: center; gap: 10px; padding: 5px 0; font-size: .9rem; }
+.bars i { display: block; height: 14px; background: var(--accent); border-radius: 0 3px 3px 0; }
+.bars b { text-align: right; }
+/* l'en-tête du wrapped ne reprend pas les décors de saison */
+html body .wrapped header { position: static; background: none !important; border: 0 !important; box-shadow: none !important; padding: 8px 0 0; margin: 0; animation: none; }
+.wrapped header::before, .wrapped header::after { content: none !important; }
+@media (max-width: 800px) { .profile-head { row-gap: 0; } .profile-id { padding-top: 6px; } .profile-head .theme-btn { margin-top: 12px; } }
+@media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile { min-height: 90px; padding: 10px; } .tile strong { font-size: 1.8rem; } }

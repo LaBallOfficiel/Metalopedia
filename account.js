@@ -8,6 +8,7 @@
         imp: "M12 4v11m0 0-4-4m4 4 4-4M5 20h14",
         out: "M14 4h5v16h-5M4 12h11m0 0-4-4m4 4-4 4",
         look: "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z",
+        gift: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C10 3 6 4 8 7M12 7c2-4 6-3 4 0",
         next: "m9 6 6 6-6 6", back: "m15 6-6 6 6 6"
     };
     const themes = [["event", "themeEvent", window.EVENT ? "Thème du moment : " + window.EVENT.name : ""], ["dark", "themeDark", "Sombre"], ["light", "themeLight", "Clair"], ["color", "themeColor", "Coloré"],
@@ -21,6 +22,7 @@
             <div data-view="main">
                 <div class="menu-head member-only"><span class="avatar" id="menuAvatar"></span><strong id="menuName"></strong></div>
                 <a class="member-only" href="profil.html">${icon(ICONS.user)}Votre profil</a>
+                <a class="member-only" href="wrapped.html">${icon(ICONS.gift)}Votre Wrapped</a>
                 <button id="addBtn" class="member-only">${icon(ICONS.add)}Ajouter</button>
                 <button id="importBtn" class="member-only">${icon(ICONS.imp)}Importer</button>
                 <button id="logoutBtn" class="member-only">${icon(ICONS.out)}Se déconnecter</button>

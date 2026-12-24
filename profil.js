@@ -33,6 +33,7 @@
     $("pBio").textContent = profile.bio;
     paintAvatar($("pAvatar"), profile.avatar_url || (mine ? session.user.user_metadata?.avatar_url : ""), profile.username);
     document.title = `${profile.username} – Melalopedia`;
+    drawSocials($("pSocials"), profile.socials);
 
     // un visiteur ne reçoit rien si les favoris sont privés (règle de la base)
     const favBands = [], images = new Map();
@@ -82,6 +83,16 @@
 
     if (!mine) return;
     const form = $("profileForm"), say = t => { $("pMsg").textContent = t; };
+    $("wrappedLink").hidden = false;
+    for (const [key, s] of Object.entries(SOCIALS)) {
+        const label = document.createElement("label");
+        const input = Object.assign(document.createElement("input"), { name: "social_" + key, maxLength: 220,
+            placeholder: key === "website" ? "https://…" : key === "discord" ? "pseudo ou discord.gg/…" : "pseudo ou lien" });
+        label.append(s.label, input);
+        $("socialFields").append(label);
+    }
+    // retour d'une liaison refusée (ex : ce Google a déjà son propre compte)
+    const failed = new URLSearchParams(location.hash.slice(1) || location.search).get("error_description");
     $("editBtn").hidden = false;
     $("editBtn").onclick = () => {
         form.hidden = false;
@@ -89,8 +100,15 @@
         form.elements.username.value = profile.username;
         form.elements.bio.value = profile.bio;
         form.elements.public.checked = !!fav?.is_public;
+        for (const key in SOCIALS) form.elements["social_" + key].value = profile.socials?.[key] || "";
+        $("identities").hidden = false;
+        drawIdentities($("identities"));
     };
-    $("cancelBtn").onclick = () => { form.hidden = true; $("editBtn").hidden = false; };
+    $("cancelBtn").onclick = () => { form.hidden = true; $("identities").hidden = true; $("editBtn").hidden = false; };
+    if (failed) {
+        $("editBtn").click();
+        say("Liaison impossible : " + failed);
+    }
 
     // recadre la photo en carré de 256 px avant l'envoi
     async function square(file) {
@@ -107,7 +125,11 @@
         button.disabled = true;
         say("Enregistrement…");
         try {
-            const row = { username: form.elements.username.value.trim(), bio: form.elements.bio.value.trim() };
+            const row = { username: form.elements.username.value.trim(), bio: form.elements.bio.value.trim(), socials: {} };
+            for (const key in SOCIALS) {
+                const value = socialValue(key, form.elements["social_" + key].value);
+                if (value) row.socials[key] = value;
+            }
             const file = form.elements.avatar.files[0];
             let oldFiles = [];
             if (file) {
