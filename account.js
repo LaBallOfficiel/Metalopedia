@@ -10,7 +10,7 @@
         look: "M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z",
         next: "m9 6 6 6-6 6", back: "m15 6-6 6 6 6"
     };
-    const themes = [["dark", "themeDark", "Sombre"], ["light", "themeLight", "Clair"], ["color", "themeColor", "Coloré"],
+    const themes = [["event", "themeEvent", window.EVENT ? "Thème du moment : " + window.EVENT.name : ""], ["dark", "themeDark", "Sombre"], ["light", "themeLight", "Clair"], ["color", "themeColor", "Coloré"],
         ["ocean", "themeOcean", "Bleu océan"], ["violet", "themeViolet", "Violet"],
         ["noel", "themeNoel", "Noël"], ["stranger", "themeStranger", "Stranger Things"]];
 
@@ -92,19 +92,32 @@
     document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
 
     // ---------- Thèmes ----------
+    const event = window.EVENT;
+    $("themeEvent").hidden = !event;
     function setTheme(name) {
-        const found = themes.find(t => t[0] === name) || themes[0];
-        document.body.classList.remove(...themes.map(t => "theme-" + t[0]));
-        if (found[0] !== "dark") document.body.classList.add("theme-" + found[0]);
+        const found = themes.find(t => t[0] === name && (name !== "event" || event)) || themes.find(t => t[0] === "dark");
+        const body = document.body;
+        body.classList.remove("theme-noel", ...themes.map(t => "theme-" + t[0]));
+        Object.keys(themes.colors || {}).forEach(v => body.style.removeProperty(v));
+        if (found[0] === "event") {
+            if (event.className) body.classList.add(event.className);
+            themes.colors = event.vars || {};
+            Object.entries(themes.colors).forEach(([k, v]) => body.style.setProperty(k, v));
+        } else if (found[0] !== "dark") body.classList.add("theme-" + found[0]);
         themes.forEach(([t, id]) => $(id).classList.toggle("active", t === found[0]));
-        $("themeName").textContent = found[2];
+        $("themeName").textContent = found[0] === "event" ? event.name : found[2];
     }
-    let saved = "dark";
-    try { saved = localStorage.getItem("theme") || "dark"; } catch (e) {}
-    setTheme(saved);
+    // pendant une occasion, son thème est celui par défaut, sauf choix fait depuis son début
+    let saved = "dark", choice = null;
+    try { saved = localStorage.getItem("theme") || "dark"; choice = localStorage.getItem("themeEvent"); } catch (e) {}
+    setTheme(event && choice !== event.key ? "event" : saved);
     themes.forEach(([name, id]) => $(id).onclick = () => {
         setTheme(name);
-        try { localStorage.setItem("theme", name); } catch (e) {}
+        try {
+            if (name === "event") return localStorage.removeItem("themeEvent");
+            localStorage.setItem("theme", name);
+            if (event) localStorage.setItem("themeEvent", event.key);
+        } catch (e) {}
     });
     // thèmes saisonniers : Noël du 1er au 24 décembre, Stranger Things du 25 au 1er janvier
     const now = new Date(), month = now.getMonth(), day = now.getDate();
