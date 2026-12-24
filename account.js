@@ -11,6 +11,7 @@
         next: "m9 6 6 6-6 6", back: "m15 6-6 6 6 6"
     };
     const themes = [["dark", "themeDark", "Sombre"], ["light", "themeLight", "Clair"], ["color", "themeColor", "Coloré"],
+        ["ocean", "themeOcean", "Bleu océan"], ["violet", "themeViolet", "Violet"],
         ["noel", "themeNoel", "Noël"], ["stranger", "themeStranger", "Stranger Things"]];
 
     document.querySelector(".members-bar").innerHTML = `
@@ -63,6 +64,12 @@
         <label>Genres (séparés par des virgules)<input id="fGenres"></label>
         <label>Membres actuels (séparés par des virgules)<input id="fMembers"></label>
         <label>Anecdote<textarea id="fAnecdote" rows="4" maxlength="2000"></textarea></label>
+        <div class="wiki">
+            <button type="button" class="theme-btn" id="wikiBtn">Remplir depuis Wikipédia</button>
+            <label><input type="checkbox" id="wikiReplace"> remplacer aussi les champs déjà remplis</label>
+            <ul id="wikiChoices"></ul>
+            <p id="wikiMsg" role="status"></p>
+        </div>
         <div class="row">
             <button class="theme-btn" id="saveBtn">Enregistrer</button>
             <button type="button" class="theme-btn" data-close>Annuler</button>

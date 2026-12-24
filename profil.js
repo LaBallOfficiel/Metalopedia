@@ -35,16 +35,47 @@
     document.title = `${profile.username} – Melalopedia`;
 
     // un visiteur ne reçoit rien si les favoris sont privés (règle de la base)
-    let favBands = [];
-    if (fav?.band_ids.length) {
-        for (let i = 0; i < fav.band_ids.length; i += 100) {
-            const { data } = await db.from("bands").select("id,name").in("id", fav.band_ids.slice(i, i + 100));
-            favBands.push(...(data || []));
-        }
-        favBands.sort((a, b) => a.name.localeCompare(b.name));
+    const favBands = [], images = new Map();
+    for (let i = 0; i < (fav?.band_ids.length || 0); i += 100) {
+        const ids = fav.band_ids.slice(i, i + 100);
+        const [found, media] = await Promise.all([
+            db.from("bands").select("*").in("id", ids),
+            db.from("band_media").select("band_id,kind,path").in("band_id", ids)
+        ]);
+        favBands.push(...(found.data || []));
+        (media.data || []).forEach(m => { if (!images.has(m.band_id) || m.kind === "logo") images.set(m.band_id, m.path); });
     }
-    $("favState").textContent = mine ? (fav?.is_public ? "· publics" : "· privés") : "";
-    fill("pFavs", favBands.map(b => `<li>${link(b)}</li>`), mine || fav ? "Aucun favori." : "Les favoris sont privés.");
+    favBands.sort((a, b) => a.name.localeCompare(b.name));
+
+    // mêmes pochettes que sur l'accueil
+    const card = b => {
+        const path = images.get(b.id);
+        const href = `groupe.html?id=${encodeURIComponent(b.id)}`;
+        const cover = path ? `<img src="${esc(db.storage.from("band-media").getPublicUrl(path).data.publicUrl)}" alt="" loading="lazy">`
+            : `<span class="thumb-name">${esc(b.name)}</span>`;
+        return `<article class="card">
+            <a class="thumb" href="${href}" aria-label="${esc(b.name)}">${cover}
+                <span class="sleeve-foot"><span>${esc(b.year ?? "?")}${b.year_end ? "–" + esc(b.year_end) : ""}</span><span>${esc(b.origin.split(",").pop().trim())}</span></span>
+            </a>
+            <div class="meta"><div class="meta-text"><h3>${esc(b.name)}</h3><p>${esc(b.genres.join(" / "))}</p></div></div>
+        </article>`;
+    };
+    const hidden = !mine && !fav;
+    $("favState").textContent = mine ? (fav?.is_public ? "publics" : "privés") : "";
+    $("pFavs").innerHTML = favBands.map(card).join("") || `<p class="muted">${hidden ? "Les favoris sont privés." : "Aucun favori."}</p>`;
+    $("nFavs").textContent = hidden ? "🔒" : favBands.length;
+    $("nReviews").textContent = reviews?.length ?? 0;
+    $("nActivity").textContent = activity?.length ?? 0;
+
+    // un clic affiche la rubrique, un second la referme
+    const tabs = [...document.querySelectorAll("[data-tab]")];
+    tabs.forEach(tab => tab.onclick = () => {
+        const open = tab.getAttribute("aria-selected") !== "true";
+        tabs.forEach(t => t.setAttribute("aria-selected", t === tab && open));
+        document.querySelectorAll("[data-panel]").forEach(p => { p.hidden = !(open && p.dataset.panel === tab.dataset.tab); });
+        $("tabHint").hidden = open;
+    });
+
     fill("pReviews", (reviews || []).map(r => `<li><div>${link(r.bands)}<span class="stars">${"★".repeat(r.rating)}<span class="off">${"★".repeat(5 - r.rating)}</span></span></div>
         ${r.comment ? `<p>${esc(r.comment)}</p>` : ""}<small class="muted">${date(r.updated_at)}</small></li>`), "Aucun avis.");
     fill("pActivity", (activity || []).map(a => `<li><div><span>${esc(a.action)} : ${link(a.bands)}</span><small class="muted">${date(a.at)}</small></div></li>`), "Aucune modification.");

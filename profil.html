@@ -19,11 +19,14 @@
 </div>
 
 <main class="profile-page">
-    <div class="profile-head">
-        <span class="avatar big" id="pAvatar"></span>
-        <div>
-            <h1 id="pName">Chargement…</h1>
-            <p id="pBio"></p>
+    <div class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-head">
+            <span class="avatar big" id="pAvatar"></span>
+            <div class="profile-id">
+                <h1 id="pName">Chargement…</h1>
+                <p id="pBio"></p>
+            </div>
             <button class="theme-btn" id="editBtn" hidden>Personnaliser</button>
         </div>
     </div>
@@ -40,17 +43,21 @@
         <p class="muted" id="pMsg" role="status"></p>
     </form>
 
-    <h2>Favoris <span class="muted" id="favState"></span></h2>
-    <ul class="plain favs" id="pFavs"></ul>
-    <h2>Notes et commentaires</h2>
-    <ul class="plain" id="pReviews"></ul>
-    <h2>Dernières modifications</h2>
-    <ul class="plain" id="pActivity"></ul>
+    <div class="tabs" role="tablist">
+        <button role="tab" data-tab="favs" aria-selected="false"><strong id="nFavs">–</strong>Favoris <small id="favState"></small></button>
+        <button role="tab" data-tab="reviews" aria-selected="false"><strong id="nReviews">–</strong>Notes et commentaires</button>
+        <button role="tab" data-tab="activity" aria-selected="false"><strong id="nActivity">–</strong>Dernières modifications</button>
+    </div>
+    <p class="muted" id="tabHint">Cliquez sur une rubrique pour l'afficher.</p>
+    <section data-panel="favs" hidden><div class="card-grid" id="pFavs"></div></section>
+    <section data-panel="reviews" hidden><ul class="plain" id="pReviews"></ul></section>
+    <section data-panel="activity" hidden><ul class="plain" id="pActivity"></ul></section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="account.js"></script>
+<script src="wiki.js"></script>
 <script src="profil.js"></script>
 <script src="membres.js"></script>
 </body>

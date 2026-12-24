@@ -11,7 +11,7 @@
         return node;
     };
     const say = text => { $("msg").textContent = text; };
-    const button = (text, onclick) => el("button", { type: "button", className: "theme-btn", textContent: text, onclick });
+    const button = (text, onclick, extra = "") => el("button", { type: "button", className: `theme-btn ${extra}`, textContent: text, onclick });
 
     async function remove(table, id) {
         if (!confirm("Supprimer cet élément ?")) return false;
@@ -33,7 +33,7 @@
         for (const kind of ["streaming", "reference"]) {
             $(kind).replaceChildren(...links.data.filter(l => l.kind === kind).map(l => {
                 const wrap = el("span", {}, el("a", { href: l.url, target: "_blank", rel: "noopener", className: "streaming-link", textContent: l.label }));
-                if (user) wrap.append(button("✕", () => remove("band_links", l.id)));
+                if (user) wrap.append(button("✕", () => remove("band_links", l.id), "edit-only"));
                 return wrap;
             }));
         }
@@ -43,7 +43,7 @@
                 el("td", {}, el("strong", { textContent: m.name })),
                 el("td", { textContent: m.role }),
                 el("td", { textContent: m.periods, className: m.periods.includes("présent") ? "member-current" : "" }));
-            if (user) row.append(el("td", {},
+            if (user) row.append(el("td", { className: "edit-only" },
                 button("✎", () => {
                     editingMember = m.id;
                     $("mName").value = m.name;
@@ -64,11 +64,23 @@
                     el("a", { href: url + "?download=", className: "download-btn", textContent: "Télécharger" }));
                 if (user && f.uploaded_by === user.id) item.append(button("Supprimer", async () => {
                     if (await remove("band_media", f.id)) await bucket.remove([f.path]);
-                }));
+                }, "edit-only"));
                 return item;
             }));
         }
+
+        // en lecture, une rubrique vide n'est pas affichée
+        document.querySelectorAll("[data-part]").forEach(part =>
+            part.classList.toggle("empty", !$(part.dataset.part).children.length));
     }
+
+    $("editToggle").onclick = () => {
+        const on = document.querySelector(".detail-page").classList.toggle("editing");
+        $("editToggle").textContent = on ? "Terminer" : "Modifier";
+        $("editToggle").setAttribute("aria-pressed", on);
+        $("memberForm").reset();
+        say("");
+    };
 
     // ---------- Liens et membres ----------
     $("linkForm").onsubmit = async e => {
@@ -160,6 +172,7 @@
     if (error) { $("name").textContent = "Groupe introuvable"; return; }
 
     document.title = `${band.name} – Melalopedia`;
+    $("editInfos").dataset.id = band.id;
     $("name").textContent = band.name;
     $("infos").replaceChildren(...[
         ["Origine", band.origin],

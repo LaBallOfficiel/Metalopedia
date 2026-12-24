@@ -21,22 +21,30 @@
 <div class="detail-page">
     <a href="index.html" class="back-btn">Retour au répertoire</a>
     <div class="band-detail">
-        <h1 id="name">Chargement…</h1>
+        <div class="band-title">
+            <h1 id="name">Chargement…</h1>
+            <button type="button" class="theme-btn member-only" id="editToggle" aria-pressed="false">Modifier</button>
+        </div>
         <div id="infos"></div>
+        <button type="button" class="theme-btn edit-btn" id="editInfos">Modifier les informations</button>
         <p id="hint">Pour compléter cette fiche, connectez-vous.</p>
 
-        <div class="section-title">Écouter</div>
+        <section data-part="streaming">
+            <div class="section-title">Écouter</div>
         <div class="streaming-grid" id="streaming"></div>
-        <div class="section-title">Références</div>
+        </section>
+        <section data-part="reference">
+            <div class="section-title">Références</div>
         <div class="streaming-grid" id="reference"></div>
+        </section>
         <form id="linkForm" class="edit-form member-only">
             <select id="lKind"><option value="streaming">Écoute</option><option value="reference">Référence</option></select>
             <input id="lLabel" placeholder="Nom (Spotify…)" maxlength="60" required>
             <input id="lUrl" type="url" placeholder="https://…" pattern="https://.+" required>
             <button class="theme-btn">Ajouter le lien</button>
         </form>
-
-        <div class="section-title">Membres – Historique</div>
+        <section data-part="history">
+            <div class="section-title">Membres – Historique</div>
         <table class="members-table">
             <thead><tr><th>Nom / Pseudonyme</th><th>Rôle</th><th>Période</th><th class="member-only"></th></tr></thead>
             <tbody id="history"></tbody>
@@ -48,15 +56,19 @@
             <button class="theme-btn" id="mSave">Ajouter le membre</button>
             <button type="reset" class="theme-btn">Vider</button>
         </form>
-
-        <div class="section-title">Logos</div>
+        </section>
+        <section data-part="logo">
+            <div class="section-title">Logos</div>
         <div class="gallery-grid" id="logo"></div>
         <label class="edit-form member-only">Ajouter des logos
             <input type="file" data-kind="logo" accept="image/jpeg,image/png,image/webp" multiple></label>
-        <div class="section-title">Photos</div>
+        </section>
+        <section data-part="photo">
+            <div class="section-title">Photos</div>
         <div class="gallery-grid" id="photo"></div>
         <label class="edit-form member-only">Ajouter des photos
             <input type="file" data-kind="photo" accept="image/jpeg,image/png,image/webp" multiple></label>
+        </section>
         <p id="msg" role="status"></p>
     </div>
 </div>
@@ -64,6 +76,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="account.js"></script>
+<script src="wiki.js"></script>
 <script src="groupe.js"></script>
 <script src="membres.js"></script>
 
