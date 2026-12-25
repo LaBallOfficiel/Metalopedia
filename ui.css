@@ -274,7 +274,6 @@ dialog .wiki input { width: auto; margin: 0; }
 .event-banner { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 2px; font-size: .9rem; }
 .event-banner p { flex: 1; margin: 0; }
 .event-banner button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; }
-html.has-stripe .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; background: var(--stripe); }
 
 /* calendrier de l'Avent, en pochettes */
 .avent-btn { position: fixed; right: 20px; bottom: 20px; z-index: 95; padding: 12px 18px; background: var(--accent); color: #fff; border: 0; border-radius: 2px; cursor: pointer; font: 700 1.2rem "Grenze Gotisch", serif; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
@@ -334,3 +333,74 @@ html body .wrapped header { position: static; background: none !important; borde
 .wrapped header::before, .wrapped header::after { content: none !important; }
 @media (max-width: 800px) { .profile-head { row-gap: 0; } .profile-id { padding-top: 6px; } .profile-head .theme-btn { margin-top: 12px; } }
 @media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile { min-height: 90px; padding: 10px; } .tile strong { font-size: 1.8rem; } }
+
+/* abonnements */
+.follow-counts { display: flex; gap: 18px; font-size: .9rem; }
+.profile-head p.follow-counts { margin: 0 0 6px; }
+.follow-counts[hidden] { display: none; }
+.follow-counts strong { color: var(--text); }
+.profile-head #followBtn { background: var(--accent); color: #fff; }
+.profile-head #followBtn.following { background: var(--panel); color: var(--text); }
+.feed h4 { margin-bottom: 4px; }
+.feed ul { list-style: none; margin: 0; padding: 0 0 0 16px; font-size: .8rem; }
+.feed li { padding: 9px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.feed li.muted { border: 0; }
+.feed .who { display: flex; align-items: center; gap: 7px; color: var(--text); text-decoration: none; }
+.feed p { margin: 4px 0 2px; }
+.feed p a { color: var(--text); font-weight: 700; }
+.feed q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+
+/* ===== Décors des occasions : un fond, un bandeau et des pochettes propres à chacune ===== */
+body.ev .topbar { background: var(--top); color: var(--top-text); border-bottom: 3px solid var(--accent); }
+body.ev .topbar .brand a, body.ev .topbar .icon-btn { color: var(--top-text); }
+body.ev .brand a::after { content: " " var(--mark); font-family: "Archivo", sans-serif; font-size: 1.2rem; }
+body.ev .thumb { background: var(--cover); color: var(--cover-text); border-color: var(--accent); }
+body.ev .thumb::before { background: repeating-radial-gradient(circle, transparent 0 3px, var(--cover-text) 3px 4px); opacity: .14; }
+body.ev .sleeve-foot { background: rgba(0,0,0,.62); color: #fff; border: 0; }
+body.ev .event-banner { background: var(--cover); color: var(--cover-text); border: 2px solid var(--accent); font-weight: 700; font-size: 1rem; padding: 16px; }
+body.ev .event-banner button { color: var(--cover-text); }
+body.ev-cancer { --bg:#06232b; --panel:#0b3742; --hover:#104b59; --line:#1b6a7c; --sleeve:#082d36; --text:#eefcff; --muted:#9fd0da; --accent:#d65a00; --top:linear-gradient(90deg,#007c91,#f57c00); --top-text:#fff; --cover:linear-gradient(145deg,#0097a7,#ef6c00); --cover-text:#fff; --mark:"🎗️"; }
+body.ev-femmes { --bg:#2a0536; --panel:#45095a; --hover:#5c1077; --line:#8420a3; --sleeve:#360746; --text:#fff0ff; --muted:#e3b3ee; --accent:#d61f83; --top:linear-gradient(90deg,#6a0dad,#e4309b); --top-text:#fff; --cover:linear-gradient(145deg,#9b1fc1,#ee3d96); --cover-text:#fff; --mark:"♀"; }
+body.ev-marsbleu { --bg:#001247; --panel:#00227a; --hover:#0033ad; --line:#1f5cff; --sleeve:#001a5e; --text:#fff; --muted:#b8ccff; --accent:#0a6cff; --top:#0047ff; --top-text:#fff; --cover:linear-gradient(145deg,#0a5cff,#002b9e); --cover-text:#fff; --mark:"💙"; }
+body.ev-autisme { --bg:#dff3ff; --panel:#fff; --hover:#c5e9ff; --line:#8fd0f7; --sleeve:#fff; --text:#062b45; --muted:#3d647d; --accent:#0a6fb0; --top:linear-gradient(90deg,#38b6ff,#9bdcff); --top-text:#062b45; --cover:linear-gradient(145deg,#38b6ff,#b9e6ff); --cover-text:#062b45; --mark:"♾️"; }
+body.ev-mai { --bg:#032b14; --panel:#064a22; --hover:#096330; --line:#0f8a44; --sleeve:#053a1b; --text:#eefff3; --muted:#a5e3bb; --accent:#15803d; --top:linear-gradient(90deg,#16a34a,#4ade80); --top-text:#032b14; --cover:linear-gradient(145deg,#4ade80,#15803d); --cover-text:#032b14; --mark:"💚"; }
+body.ev-fiertes { --bg:#150a22; --panel:#261338; --hover:#391d52; --line:#7a4a9e; --sleeve:#1d0f2e; --text:#fff; --muted:#e6d4f5; --accent:#b0128f; --top:linear-gradient(180deg,#e40303 0 16.6%,#ff8c00 0 33.3%,#ffed00 0 50%,#008026 0 66.6%,#004dff 0 83.3%,#750787 0); --top-text:#fff; --cover:#750787; --cover-text:#fff; --mark:"🏳️‍🌈"; }
+body.ev-nationale { --bg:#f7f8fc; --panel:#fff; --hover:#e7ebf7; --line:#b9c3e0; --sleeve:#fff; --text:#0b1640; --muted:#4a5478; --accent:#d5202f; --top:linear-gradient(90deg,#0047ab 0 33.3%,#fff 0 66.6%,#e1232f 0); --top-text:#fff; --cover:#0047ab; --cover-text:#fff; --mark:"🇫🇷"; }
+body.ev-jaune { --bg:#ffe600; --panel:#fff37a; --hover:#fff9b8; --line:#8a7a00; --sleeve:#fff7a0; --text:#1a1600; --muted:#4d4400; --accent:#1a1600; --top:#111; --top-text:#ffe600; --cover:#111; --cover-text:#ffe600; --mark:"💛"; }
+body.ev-septembreor { --bg:#d9a92e; --panel:#f3d678; --hover:#fbe7a3; --line:#8a6310; --sleeve:#f7dc85; --text:#2a1a00; --muted:#4f3705; --accent:#6e4a00; --top:linear-gradient(100deg,#8c6418,#f9e58c 22%,#c99a26 45%,#fff3b0 62%,#b8860b 82%,#f4d468); --top-text:#2a1a00; --cover:linear-gradient(135deg,#a87815 0%,#f6dd7a 28%,#fff6c4 42%,#d4a62c 60%,#f3d56c 80%,#9c6e10 100%); --cover-text:#2a1a00; --mark:"🎗️"; }
+body.ev-psy { --bg:#012d2e; --panel:#03494a; --hover:#056263; --line:#0a8c8a; --sleeve:#023a3b; --text:#eafffd; --muted:#9fe0da; --accent:#0f766e; --top:linear-gradient(90deg,#0d9488,#5eead4); --top-text:#012d2e; --cover:linear-gradient(145deg,#2dd4bf,#0f766e); --cover-text:#012d2e; --mark:"🧠"; }
+body.ev-halloween { --bg:#08040c; --panel:#1b0f26; --hover:#2b183c; --line:#5b2a86; --sleeve:#120a1a; --text:#ffe9d1; --muted:#c9a7e0; --accent:#c2500a; --top:linear-gradient(90deg,#ff7a00,#ff9d1f); --top-text:#14031f; --cover:#ff7a00; --cover-text:#14031f; --mark:"🎃"; }
+body.ev-octobrerose { --bg:#ffd3e6; --panel:#ffeaf3; --hover:#ffc0da; --line:#f58bbb; --sleeve:#fff0f6; --text:#4a0a28; --muted:#8a3560; --accent:#d6105f; --top:linear-gradient(90deg,#ff1f7d,#ff6fae); --top-text:#fff; --cover:linear-gradient(145deg,#ff4d9a,#ffa6cb); --cover-text:#3d0620; --mark:"🎀"; }
+body.ev-armistice { --bg:#17181a; --panel:#25272a; --hover:#32353a; --line:#50545b; --sleeve:#1e2023; --text:#e8e8e8; --muted:#a7a9ad; --accent:#3f57c9; --top:#000; --top-text:#e8e8e8; --cover:linear-gradient(145deg,#55585e,#24262a); --cover-text:#fff; --mark:"🪻"; }
+body.ev-violences { --bg:#ff7a14; --panel:#ffa253; --hover:#ffb977; --line:#8f3c00; --sleeve:#ffac63; --text:#1f0d00; --muted:#4a2100; --accent:#4a1d00; --top:#1f0d00; --top-text:#ff8a2b; --cover:#1f0d00; --cover-text:#ff8a2b; --mark:"🧡"; }
+body.ev-movember { --bg:#e9eef6; --panel:#fff; --hover:#d7e1f0; --line:#a9bcdb; --sleeve:#fff; --text:#0d1f3c; --muted:#44587a; --accent:#1d4f91; --top:#0d1f3c; --top-text:#8fd3f4; --cover:linear-gradient(145deg,#8fd3f4,#4d8fd6); --cover-text:#0d1f3c; --mark:"🥸"; }
+body.ev-sida { --bg:#6d0710; --panel:#8d0f1a; --hover:#a81a26; --line:#d8404c; --sleeve:#7d0a14; --text:#fff; --muted:#ffc9ce; --accent:#e0182d; --top:#fff; --top-text:#b00015; --cover:linear-gradient(145deg,#fff,#ffd9dd); --cover-text:#b00015; --mark:"🎗️"; }
+
+/* or : tout le site brille */
+html body.ev-septembreor { background: linear-gradient(120deg,#b8861f,#f1d36b 25%,#c99b2b 45%,#f8e291 68%,#b7841a) fixed !important; }
+body.ev-septembreor .sidebar, body.ev-septembreor .chips-bar { background: linear-gradient(180deg,#f6dc80,#d5a62f); }
+body.ev-septembreor .thumb { border-width: 2px; box-shadow: inset 0 0 0 3px #fff3b0, 0 4px 12px rgba(80,50,0,.45); }
+body.ev-septembreor .brand a { text-shadow: 0 1px 0 #fff6c4; }
+
+/* fiertés : l'arc-en-ciel partout */
+html body.ev-fiertes { background: linear-gradient(rgba(14,6,24,.45), rgba(14,6,24,.45)), linear-gradient(160deg,#e40303,#ff8c00 20%,#d9b800 36%,#008026 55%,#004dff 76%,#750787) fixed !important; }
+body.ev-fiertes .topbar .brand a { text-shadow: 0 0 4px #000, 0 0 8px #000; }
+body.ev-fiertes .topbar .icon-btn { text-shadow: 0 0 4px #000; }
+body.ev-fiertes .sidebar { background: #150a22; border-right: 6px solid; border-image: linear-gradient(#e40303,#ff8c00,#ffed00,#008026,#004dff,#750787) 1; }
+body.ev-fiertes .chips-bar { background: #150a22; }
+body.ev-fiertes .meta, body.ev-fiertes #tabHint { padding: 6px 8px; background: rgba(21,10,34,.82); border-radius: 2px; }
+body.ev-fiertes .chip:nth-child(6n+1), body.ev-fiertes .card:nth-child(6n+1) .thumb { background: #c40000; color: #fff; }
+body.ev-fiertes .chip:nth-child(6n+2), body.ev-fiertes .card:nth-child(6n+2) .thumb { background: #ff8c00; color: #1d0f2e; }
+body.ev-fiertes .chip:nth-child(6n+3), body.ev-fiertes .card:nth-child(6n+3) .thumb { background: #ffed00; color: #1d0f2e; }
+body.ev-fiertes .chip:nth-child(6n+4), body.ev-fiertes .card:nth-child(6n+4) .thumb { background: #007a26; color: #fff; }
+body.ev-fiertes .chip:nth-child(6n+5), body.ev-fiertes .card:nth-child(6n+5) .thumb { background: #0046e0; color: #fff; }
+body.ev-fiertes .chip:nth-child(6n), body.ev-fiertes .card:nth-child(6n) .thumb { background: #750787; color: #fff; }
+body.ev-fiertes .chip.active { outline: 3px solid #fff; }
+body.ev-fiertes .card .thumb::before { background: repeating-radial-gradient(circle, transparent 0 3px, currentColor 3px 4px); }
+body.ev-fiertes .event-banner { background: linear-gradient(90deg,#c40000,#c96a00,#007a26,#0046e0,#750787); border-color: #fff; }
+
+/* autres marques fortes */
+body.ev-halloween .card:nth-child(even) .thumb { background: #5b2a86; color: #ffb066; }
+body.ev-nationale .card:nth-child(3n+2) .thumb { background: #fff; color: #0047ab; }
+body.ev-nationale .card:nth-child(3n) .thumb { background: #e1232f; color: #fff; }
+body.ev-armistice .thumb img { filter: grayscale(1); }

@@ -35,6 +35,38 @@
     document.title = `${profile.username} – Melalopedia`;
     drawSocials($("pSocials"), profile.socials);
 
+    // abonnés et abonnements
+    const count = column => db.from("follows").select("*", { count: "exact", head: true }).eq(column, id);
+    let following = false;
+    async function drawFollows() {
+        const [followers, followed, link] = await Promise.all([
+            count("followed"), count("follower"),
+            me && !mine ? db.from("follows").select("followed").eq("follower", me).eq("followed", id).maybeSingle() : { data: null }
+        ]);
+        if (followers.error) return; // table absente : on n'affiche rien
+        following = !!link.data;
+        $("followCounts").hidden = false;
+        $("nFollowers").textContent = followers.count;
+        $("followersLabel").textContent = followers.count > 1 ? "abonnés" : "abonné";
+        $("nFollowing").textContent = followed.count ?? 0;
+        $("followingLabel").textContent = followed.count > 1 ? "abonnements" : "abonnement";
+        $("followBtn").hidden = mine;
+        $("followBtn").textContent = following ? "Abonné ✓" : "S'abonner";
+        $("followBtn").title = following ? "Cliquer pour se désabonner" : "";
+        $("followBtn").classList.toggle("following", following);
+    }
+    $("followBtn").onclick = async () => {
+        if (!me) return $("authDialog").showModal();
+        $("followBtn").disabled = true;
+        const { error } = following
+            ? await db.from("follows").delete().eq("follower", me).eq("followed", id)
+            : await db.from("follows").insert({ follower: me, followed: id });
+        if (error && error.code !== "23505") alert("Impossible pour l'instant : " + error.message);
+        await drawFollows();
+        $("followBtn").disabled = false;
+    };
+    drawFollows();
+
     // un visiteur ne reçoit rien si les favoris sont privés (règle de la base)
     const favBands = [], images = new Map();
     for (let i = 0; i < (fav?.band_ids.length || 0); i += 100) {

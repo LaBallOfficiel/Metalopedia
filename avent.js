@@ -4,7 +4,6 @@ function initAdvent(bands, thumbs, openBand) {
     const real = new Date();
     const year = real.getFullYear();
     const button = $("adventBtn");
-    button.hidden = real.getMonth() !== 11;
 
     // seules les cases ouvertes sont gardées dans le navigateur
     const storeKey = "avent2-" + year;

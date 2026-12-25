@@ -99,15 +99,16 @@
     function setTheme(name) {
         const found = themes.find(t => t[0] === name && (name !== "event" || event)) || themes.find(t => t[0] === "dark");
         const body = document.body;
-        body.classList.remove("theme-noel", ...themes.map(t => "theme-" + t[0]));
-        Object.keys(themes.colors || {}).forEach(v => body.style.removeProperty(v));
+        body.classList.remove(...[...body.classList].filter(c => /^(theme|ev)(-|$)/.test(c)));
         if (found[0] === "event") {
             if (event.className) body.classList.add(event.className);
-            themes.colors = event.vars || {};
-            Object.entries(themes.colors).forEach(([k, v]) => body.style.setProperty(k, v));
+            else body.classList.add("ev", "ev-" + (event.skin || event.id));
         } else if (found[0] !== "dark") body.classList.add("theme-" + found[0]);
         themes.forEach(([t, id]) => $(id).classList.toggle("active", t === found[0]));
         $("themeName").textContent = found[0] === "event" ? event.name : found[2];
+        // le calendrier de l'Avent n'existe qu'avec le décor de Noël
+        const advent = $("adventBtn"), today = new Date();
+        if (advent) advent.hidden = !(today.getMonth() === 11 && today.getDate() <= 24 && body.classList.contains("theme-noel"));
     }
     // pendant une occasion, son thème est celui par défaut, sauf choix fait depuis son début
     let saved = "dark", choice = null;
@@ -124,7 +125,10 @@
     // thèmes saisonniers : Noël du 1er au 24 décembre, Stranger Things du 25 au 1er janvier
     const now = new Date(), month = now.getMonth(), day = now.getDate();
     $("themeNoel").hidden = !(month === 11 && day <= 24);
-    $("themeStranger").hidden = !((month === 11 && day >= 25) || (month === 0 && day === 1));
+    const strangerWeek = (month === 11 && day >= 25) || (month === 0 && day === 1);
+    $("themeStranger").hidden = !strangerWeek;
+    // le calendrier Stranger Things reste réservé à cette semaine, pas au 6 novembre ni au 15 juillet
+    if ($("strangerBtn")) $("strangerBtn").hidden = !strangerWeek;
 
     // ---------- Photo et pseudo ----------
     window.paintAvatar = (el, url, name) => {
