@@ -1,0 +1,25 @@
+# Garde le projet Supabase actif (un projet gratuit est mis en pause après une semaine trop calme).
+# Deux passages par jour ; on peut aussi le lancer à la main depuis l'onglet Actions.
+name: Garder Supabase actif
+
+on:
+  schedule:
+    - cron: "23 5,17 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Requêtes à la base
+        env:
+          URL: https://phgxcvaqluierjuepjpz.supabase.co/rest/v1
+          KEY: sb_publishable_5csRz7gmxcYfFqN8B97xTQ_EuvDVP9R # clé publique, déjà visible sur le site
+        run: |
+          for table in bands profiles band_reviews albums; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 \
+              -H "apikey: $KEY" "$URL/$table?select=*&limit=1" > /dev/null
+            echo "$table : OK"
+          done
