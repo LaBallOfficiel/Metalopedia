@@ -6,14 +6,13 @@
         node.append(...children);
         return node;
     };
-    const coverUrl = path => db.storage.from("band-media").getPublicUrl(path).data.publicUrl;
     const stars = n => "★".repeat(n) + `<span class="off">${"★".repeat(5 - n)}</span>`;
     window.ALBUM_KINDS = KINDS;
 
     window.loadAlbums = async () => {
         const all = [];
         for (let from = 0; ; from += 1000) {
-            const { data, error } = await db.from("albums").select("id,band_id,title,year,kind,cover_path").order("id").range(from, from + 999);
+            const { data, error } = await db.from("albums").select("*").order("id").range(from, from + 999);
             if (error) throw error;
             all.push(...data);
             if (data.length < 1000) return all;
@@ -23,7 +22,13 @@
     // liste des sorties dans la colonne de gauche ; un clic affiche les avis de la sortie à droite
     window.showDiscography = async (bandId, box, aside, focus) => {
         const back = () => { select(null); showReviews(bandId, aside); };
-        const select = id => box.querySelectorAll("[data-album]").forEach(b => b.classList.toggle("active", b.dataset.album === id));
+        const select = id => {
+            box.querySelectorAll("[data-album]").forEach(b => b.classList.toggle("active", b.dataset.album === id));
+            const url = new URL(location.href);
+            if (!url.searchParams.has("groupe")) return;
+            id ? url.searchParams.set("album", id) : url.searchParams.delete("album");
+            history.replaceState(history.state, "", url);
+        };
         box.innerHTML = "<h3>Discographie</h3><p class='muted'>Chargement…</p>";
         const { data: albums, error } = await db.from("albums").select("*").eq("band_id", bandId).order("year");
         if (error) return box.innerHTML = "<h3>Discographie</h3><p class='muted'>Indisponible pour l'instant.</p>";
@@ -38,7 +43,9 @@
             for (const a of list) {
                 const notes = marks.filter(m => m.album_id === a.id);
                 const average = notes.length ? " · ★ " + (notes.reduce((s, m) => s + m.rating, 0) / notes.length).toFixed(1).replace(".", ",") : "";
-                const cover = a.cover_path ? el("img", { src: coverUrl(a.cover_path), alt: "", loading: "lazy" }) : el("span", { className: "disc-dot" });
+                const url = albumCover(a);
+                const cover = url ? el("img", { src: url, alt: "", loading: "lazy" }) : el("span", { className: "disc-dot" });
+                if (url) { cover.dataset.cover = ""; cover.dataset.fallback = "disc-dot"; }
                 const item = el("button", { type: "button", className: "disc-item" }, cover,
                     el("span", {}, el("strong", { textContent: a.title }), el("small", { textContent: `${a.year ?? "?"}${average}` })));
                 item.dataset.album = a.id;
@@ -47,7 +54,11 @@
             }
         }
         if (!albums.length) box.append(el("p", { className: "muted", textContent: "Aucune sortie pour l'instant." }));
-        if (user) box.append(quickAdd(bandId, () => showDiscography(bandId, box, aside)));
+        const reload = () => showDiscography(bandId, box, aside);
+        if (user) box.append(el("button", { type: "button", className: "theme-btn mb-btn", textContent: "Importer depuis MusicBrainz", onclick: async () => {
+            const { data } = await db.from("bands").select("name").eq("id", bandId).single();
+            openImport(bandId, data.name, reload);
+        } }), quickAdd(bandId, reload));
         else box.append(el("p", { className: "muted", textContent: "Connectez-vous pour en ajouter." }));
 
         const wanted = albums.find(a => a.id === focus);

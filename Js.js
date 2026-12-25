@@ -164,6 +164,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         view = name;
         document.querySelectorAll("#viewSwitch [data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
         $("countLabel").textContent = VIEWS[name];
+        history.replaceState(history.state, "", address({ vue: name === "bands" ? null : name }));
         if (name !== "bands" && !albums) {
             list.textContent = "Chargement des sorties…";
             $("countNumber").textContent = "…";
@@ -221,7 +222,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function albumCard(a) {
         const b = byId.get(a.band_id);
-        const cover = a.cover_path ? `<img src="${esc(db.storage.from("band-media").getPublicUrl(a.cover_path).data.publicUrl)}" alt="" loading="lazy">`
+        const url = albumCover(a);
+        const cover = url ? `<img src="${esc(url)}" alt="" loading="lazy" data-cover="${esc(a.title)}">`
             : `<span class="thumb-name">${esc(a.title)}</span>`;
         return `<article class="card" data-id="${esc(b.id)}" data-album="${esc(a.id)}">
             <button type="button" class="thumb" aria-label="${esc(a.title)}, ${esc(b.name)}">${cover}
@@ -257,7 +259,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, { rootMargin: "600px" });
 
     // ---------- Fiche d'un groupe ----------
-    function openBand(b, albumId) {
+    const dialog = $("viewDialog");
+    function address(changes) {
+        const url = new URL(location.href);
+        for (const [name, value] of Object.entries(changes)) value ? url.searchParams.set(name, value) : url.searchParams.delete(name);
+        return url;
+    }
+    async function share(b) {
+        const url = new URL(location.pathname, location.origin);
+        url.searchParams.set("groupe", b.id);
+        const album = new URL(location.href).searchParams.get("album");
+        if (album) url.searchParams.set("album", album);
+        try {
+            if (navigator.share) return await navigator.share({ title: b.name + " – Melalopedia", url: url.href });
+            await navigator.clipboard.writeText(url.href);
+            alert("Lien copié.");
+        } catch (err) {
+            if (err.name !== "AbortError") prompt("Copiez ce lien :", url.href);
+        }
+    }
+    // fermer la fiche retire son adresse ; le bouton « retour » ferme la fiche
+    dialog.addEventListener("close", () => {
+        if (history.state?.fiche) history.back();
+        else history.replaceState(null, "", address({ groupe: null, album: null }));
+    });
+    function followAddress() {
+        const params = new URLSearchParams(location.search);
+        const b = bands.find(x => String(x.id) === params.get("groupe"));
+        if (b) openBand(b, params.get("album"), true);
+        else if (dialog.open) dialog.close();
+    }
+    window.addEventListener("popstate", followAddress);
+
+    function openBand(b, albumId, fromAddress) {
+        if (!fromAddress) {
+            const url = address({ groupe: b.id, album: albumId });
+            history.state?.fiche ? history.replaceState({ fiche: true }, "", url) : history.pushState({ fiche: true }, "", url);
+        }
         $("viewBody").innerHTML = `<div class="view-cols"><nav class="disco" aria-label="Discographie"></nav><section>
             <div class="thumb">${thumb(b)}</div>
             <div class="band-header"><h2>${esc(b.name)}</h2>${star(b)}</div>
@@ -270,11 +308,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <a href="${b.detailPage}" class="theme-btn">Page détail</a>
                 <button type="button" class="theme-btn edit-btn" data-id="${esc(b.id)}">Modifier</button>
             </div></section><aside class="reviews"></aside></div>`;
-        $("viewBody").querySelector("section .row").append(listenButton(b.id), reportButton("band", b.id, b.id));
+        $("viewBody").querySelector("section .row").append(listenButton(b.id), reportButton("band", b.id, b.id),
+            Object.assign(document.createElement("button"), { type: "button", className: "theme-btn listen-btn", textContent: "Partager", onclick: () => share(b) }));
         const aside = $("viewBody").querySelector(".reviews");
         if (!albumId) showReviews(b.id, aside);
         showDiscography(b.id, $("viewBody").querySelector(".disco"), aside, albumId);
-        $("viewDialog").showModal();
+        if (!dialog.open) dialog.showModal();
     }
 
     list.addEventListener("click", e => {
@@ -311,6 +350,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("menuBtn").onclick = () => document.body.classList.toggle("menu-toggled");
 
     apply();
+    const start = new URLSearchParams(location.search);
+    if (Object.hasOwn(VIEWS, start.get("vue") || "")) setView(start.get("vue"));
+    followAddress();
     db.auth.onAuthStateChange((event, session) => {
         if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) setTimeout(() => syncFavorites(session), 0);
     });

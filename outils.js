@@ -77,4 +77,26 @@
         };
         return button;
     };
+
+    // ---------- Pochettes ----------
+    // image envoyée par un membre, sinon celle de Cover Art Archive quand l'album vient de MusicBrainz
+    window.albumCover = a => a.cover_path ? db.storage.from("band-media").getPublicUrl(a.cover_path).data.publicUrl
+        : a.mbid ? `https://coverartarchive.org/release-group/${a.mbid}/front-250` : null;
+    // pochette introuvable : on affiche le titre à la place
+    document.addEventListener("error", e => {
+        const img = e.target;
+        if (img.tagName !== "IMG" || img.dataset.cover === undefined) return;
+        img.replaceWith(Object.assign(document.createElement("span"), { className: img.dataset.fallback || "thumb-name", textContent: img.dataset.cover }));
+    }, true);
+
+    // ---------- Compression avant envoi ----------
+    // 1600 px au plus, en WebP ; on garde l'original s'il est déjà plus léger
+    window.compressImage = async file => {
+        const image = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+        const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(done => canvas.toBlob(done, "image/webp", .85));
+        return blob && blob.type === "image/webp" && blob.size < file.size ? blob : file;
+    };
 })();

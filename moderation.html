@@ -21,6 +21,12 @@
 <main class="page">
     <section class="panel"><h1>Modération</h1><p id="modDenied" hidden>Cette page est réservée à l'équipe de modération.</p></section>
     <div id="modBody" hidden>
+        <section class="panel" id="backupSection" hidden><h2>Sauvegarde</h2>
+            <p class="muted">Téléchargez-la régulièrement et gardez-la sur votre ordinateur. Les images et les listes privées n'y sont pas.</p>
+            <div class="row band-tools"><button type="button" class="theme-btn" id="exportAll">Exporter toute la base</button><button type="button" class="theme-btn" id="exportBands">Exporter les groupes seuls</button></div>
+            <p class="muted" id="backupMsg" role="status"></p>
+        </section>
+        <section class="panel"><h2>Vérifier l'installation</h2><button type="button" class="theme-btn" id="checkBtn">Lancer la vérification</button><ul class="plain" id="checks"></ul></section>
         <section class="panel"><h2>Signalements</h2><ul class="plain" id="reports"></ul></section>
         <section class="panel"><h2>Dernières modifications</h2><p class="muted">Cliquez sur un groupe pour voir son historique et revenir en arrière.</p><ul class="plain" id="recent"></ul></section>
         <section class="panel"><h2>Équipe</h2><ul class="plain" id="team"></ul>
@@ -39,6 +45,7 @@
 <script src="wiki.js"></script>
 <script src="outils.js"></script>
 <script src="moderation.js"></script>
+<script src="admin.js"></script>
 <script src="membres.js"></script>
 </body>
 </html>

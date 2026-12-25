@@ -32,7 +32,10 @@
     function draw(album, reviews, people) {
         const average = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1).replace(".", ",") + " / 5" : "Pas encore noté";
         const cover = el("span", { className: "album-cover" });
-        cover.append(album.cover_path ? el("img", { src: bucket.getPublicUrl(album.cover_path).data.publicUrl, alt: "", loading: "lazy" }) : el("span", { textContent: album.title }));
+        const url = albumCover(album);
+        const picture = url ? el("img", { src: url, alt: "", loading: "lazy" }) : el("span", { textContent: album.title });
+        if (url) { picture.dataset.cover = album.title; picture.dataset.fallback = "cover-title"; }
+        cover.append(picture);
         const toggle = el("button", { type: "button", className: "theme-btn", textContent: `Avis (${reviews.length})` });
         const actions = el("div", { className: "row" }, toggle, listenButton(bandId, album.id), reportButton("album", album.id, bandId));
         if (user) {
@@ -110,11 +113,12 @@
 
     // pochette : le nom du fichier est son empreinte, une même image n'est envoyée qu'une fois
     async function sendCover(file) {
-        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
-        if (!ext || file.size > 5 * 1024 * 1024) throw new Error("Pochette : JPG, PNG ou WebP de 5 Mo maximum.");
+        const types = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+        if (!types[file.type] || file.size > 20 * 1024 * 1024) throw new Error("Pochette : JPG, PNG ou WebP de 20 Mo maximum.");
         const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-        const path = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("") + "." + ext;
-        const sent = await bucket.upload(path, file, { contentType: file.type });
+        const small = await compressImage(file);
+        const path = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("") + "." + types[small.type];
+        const sent = await bucket.upload(path, small, { contentType: small.type });
         if (sent.error && !/exists|duplicate/i.test(sent.error.message)) throw sent.error;
         return path;
     }
@@ -143,5 +147,13 @@
     const tools = document.getElementById("bandTools");
     tools.append(listenButton(bandId), reportButton("band", bandId, bandId, "Signaler la fiche"),
         el("a", { className: "link-btn", href: `historique.html?id=${encodeURIComponent(bandId)}`, textContent: "Historique" }));
+    if (user) {
+        const button = el("button", { type: "button", className: "theme-btn", textContent: "Importer depuis MusicBrainz" });
+        button.onclick = async () => {
+            const { data } = await db.from("bands").select("name").eq("id", bandId).single();
+            openImport(bandId, data.name, refresh);
+        };
+        box.before(button);
+    }
     refresh();
 })();

@@ -132,17 +132,19 @@
         return bits;
     }
 
+    const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
     async function upload(file, kind) {
-        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
-        if (!ext) throw new Error("format non accepté (JPG, PNG ou WebP)");
-        if (file.size > 5 * 1024 * 1024) throw new Error("image de plus de 5 Mo");
+        if (!EXTENSIONS[file.type]) throw new Error("format non accepté (JPG, PNG ou WebP)");
+        if (file.size > 20 * 1024 * 1024) throw new Error("image de plus de 20 Mo");
         const hash = await sha256(file);
         const found = await db.from("band_media").select("id").eq("sha256", hash);
         if (found.error) throw found.error;
         if (found.data.length) throw new Error("cette image est déjà publiée");
 
-        const path = `${hash}.${ext}`;
-        const sent = await bucket.upload(path, file, { contentType: file.type });
+        const small = await compressImage(file);
+        if (small.size > 5 * 1024 * 1024) throw new Error("image encore trop lourde après compression");
+        const path = `${hash}.${EXTENSIONS[small.type]}`;
+        const sent = await bucket.upload(path, small, { contentType: small.type });
         // un fichier resté d'un envoi interrompu a le même contenu : on le réutilise
         if (sent.error && !/exists|duplicate/i.test(sent.error.message)) throw sent.error;
 
