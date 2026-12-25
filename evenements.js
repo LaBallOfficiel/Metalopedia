@@ -18,6 +18,7 @@
         { id: "halloween", name: "Halloween", on: [10, 31], message: "Joyeux Halloween ! La nuit idéale pour du black metal." },
         { id: "octobrerose", name: "Octobre rose", on: [10, 1], to: [10, 31], message: "Octobre rose : soutien à toutes les personnes touchées par le cancer du sein. Le dépistage sauve des vies." },
         { id: "stranger-day", name: "Stranger Things Day", on: [11, 6], className: "theme-stranger", message: "6 novembre, Stranger Things Day : en 1983, Will Byers disparaissait à Hawkins." },
+        { id: "arcane", name: "Anniversaire d'Arcane", on: [11, 7], message: "7 novembre 2021 : Arcane arrivait sur Netflix en France. De Piltover à Zaun, joyeux anniversaire à la série !" },
         { id: "armistice", name: "11 novembre", on: [11, 11], message: "11 novembre : en mémoire des victimes de la guerre." },
         { id: "violences", name: "Violences faites aux femmes", on: [11, 25], message: "25 novembre, Journée contre les violences faites aux femmes. En France, le 3919 écoute et oriente, gratuitement et anonymement." },
         { id: "movember", name: "Movember", on: [11, 1], to: [11, 30], message: "Movember : parlons de la santé des hommes, cancers de la prostate et des testicules, santé mentale." },

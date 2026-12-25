@@ -61,7 +61,6 @@ button.favorite-btn.active { color: var(--accent); }
 #viewDialog a.theme-btn { text-decoration: none; }
 .close-view { float: right; }
 .advent-btn { left: auto; right: 20px; }
-.stranger-btn { left: auto; right: 20px; }
 
 @media (max-width: 800px) {
     .topbar { flex-wrap: wrap; height: auto; padding: 8px; gap: 8px; }
@@ -124,7 +123,6 @@ body, button, input, select, textarea { font-family: "Archivo", Arial, sans-seri
 
 /* réglages sidebar */
 .sidebar > div:has(> #themeDark) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
-.sidebar #themeStranger { grid-column: 1 / -1; }
 body .sidebar .counter { text-align: left; padding: 0 4px; font-size: .78rem; }
 body .sidebar #countNumber { color: var(--text); text-shadow: none; animation: none; }
 body .sidebar .counter, body .sidebar #countNumber { background: none; border: 0; box-shadow: none; }
@@ -404,3 +402,5 @@ body.ev-halloween .card:nth-child(even) .thumb { background: #5b2a86; color: #ff
 body.ev-nationale .card:nth-child(3n+2) .thumb { background: #fff; color: #0047ab; }
 body.ev-nationale .card:nth-child(3n) .thumb { background: #e1232f; color: #fff; }
 body.ev-armistice .thumb img { filter: grayscale(1); }
+body.ev-arcane { --bg:#0b0d24; --panel:#161a3d; --hover:#222856; --line:#3b4a8c; --sleeve:#10132f; --text:#eef2ff; --muted:#a9b4e4; --accent:#c2186f; --top:linear-gradient(90deg,#0a6c80,#3b2f9e 50%,#c2186f); --top-text:#fff; --cover:linear-gradient(135deg,#19d3e6,#3b2f9e 55%,#ff3d9a); --cover-text:#fff; --mark:"⚙️"; }
+body.ev-arcane .thumb { border: 2px solid #c9a24b; }

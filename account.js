@@ -13,7 +13,7 @@
     };
     const themes = [["event", "themeEvent", window.EVENT ? "Thème du moment : " + window.EVENT.name : ""], ["dark", "themeDark", "Sombre"], ["light", "themeLight", "Clair"], ["color", "themeColor", "Coloré"],
         ["ocean", "themeOcean", "Bleu océan"], ["violet", "themeViolet", "Violet"],
-        ["noel", "themeNoel", "Noël"], ["stranger", "themeStranger", "Stranger Things"]];
+        ["noel", "themeNoel", "Noël"]];
 
     document.querySelector(".members-bar").innerHTML = `
         <button id="loginBtn" class="theme-btn">Se connecter</button>
@@ -122,13 +122,9 @@
             if (event) localStorage.setItem("themeEvent", event.key);
         } catch (e) {}
     });
-    // thèmes saisonniers : Noël du 1er au 24 décembre, Stranger Things du 25 au 1er janvier
+    // thème saisonnier : Noël du 1er au 24 décembre
     const now = window.TODAY || new Date(), month = now.getMonth(), day = now.getDate();
     $("themeNoel").hidden = !(month === 11 && day <= 24);
-    const strangerWeek = (month === 11 && day >= 25) || (month === 0 && day === 1);
-    $("themeStranger").hidden = !strangerWeek;
-    // le calendrier Stranger Things reste réservé à cette semaine, pas au 6 novembre ni au 15 juillet
-    if ($("strangerBtn")) $("strangerBtn").hidden = !strangerWeek;
 
     // ---------- Photo et pseudo ----------
     window.paintAvatar = (el, url, name) => {
