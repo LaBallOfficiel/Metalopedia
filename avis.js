@@ -1,11 +1,13 @@
 // Notes et commentaires d'un groupe (la censure est faite par la base)
 async function showReviews(bandId, box) {
+    delete box.dataset.album;
     box.innerHTML = "<h3>Avis</h3><p class='muted'>Chargement…</p>";
     const [{ data, error }, { data: auth }] = await Promise.all([
         db.from("band_reviews").select("id,user_id,author,rating,comment,updated_at")
             .eq("band_id", bandId).order("updated_at", { ascending: false }).limit(200),
         db.auth.getSession()
     ]);
+    if (box.dataset.album) return; // une sortie a été choisie entre-temps
     if (error) { box.innerHTML = "<h3>Avis</h3><p class='muted'>Les avis sont indisponibles pour l'instant.</p>"; return; }
 
     const me = auth.session?.user.id;
@@ -16,6 +18,7 @@ async function showReviews(bandId, box) {
         const res = await db.from("profiles").select("id,username,avatar_url").in("id", ids);
         (res.data || []).forEach(p => people.set(p.id, p));
     }
+    if (box.dataset.album) return;
     const mine = data.find(r => r.user_id === me);
     const stars = n => "★".repeat(n) + `<span class="off">${"★".repeat(5 - n)}</span>`;
     const average = data.length ? (data.reduce((s, r) => s + r.rating, 0) / data.length).toFixed(1).replace(".", ",") : null;
@@ -48,6 +51,7 @@ async function showReviews(bandId, box) {
 
     // signaler l'avis d'un autre, ou le retirer quand on est modérateur
     const role = await myRole();
+    if (box.dataset.album) return;
     box.querySelectorAll("ul li").forEach((item, i) => {
         const r = data[i];
         if (!r || r.user_id === me) return;

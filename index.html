@@ -46,7 +46,7 @@
         <option value="actif">Actifs</option>
         <option value="separe">Séparés</option>
     </select>
-    <p class="counter">Groupes affichés : <span id="countNumber">0</span></p>
+    <p class="counter"><span id="countLabel">Groupes affichés</span> : <span id="countNumber">0</span></p>
     <section id="feed" class="feed" hidden>
         <hr>
         <h4>Vos abonnements</h4>
@@ -55,6 +55,13 @@
 </nav>
 
 <main>
+    <div class="view-switch" id="viewSwitch" role="group" aria-label="Afficher">
+        <button type="button" class="chip active" data-view="bands">Groupes</button>
+        <button type="button" class="chip" data-view="album">Albums</button>
+        <button type="button" class="chip" data-view="ep">EP</button>
+        <button type="button" class="chip" data-view="single">Singles</button>
+        <button type="button" class="chip" data-view="other">Live, compilations, démos</button>
+    </div>
     <div class="chips-bar">
         <button id="chipsLeft" class="icon-btn" aria-label="Genres précédents">‹</button>
         <div id="chips"></div>
@@ -90,6 +97,7 @@
 <script src="outils.js"></script>
 <script src="avis.js"></script>
 <script src="avent.js"></script>
+<script src="discographie.js"></script>
 <script src="Js.js"></script>
 <script src="suivis.js"></script>
 <script src="membres.js"></script>

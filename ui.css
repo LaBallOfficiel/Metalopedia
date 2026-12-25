@@ -434,3 +434,34 @@ body.ev-arcane .thumb { border: 2px solid #c9a24b; }
 .band-cols { columns: 220px; }
 .band-cols li { break-inside: avoid; }
 .album-reviews a { color: var(--text); }
+
+/* vues de l'accueil et discographie de la fiche */
+.view-switch { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+html body #viewDialog { width: min(96vw, 1240px); }
+.view-cols { grid-template-columns: minmax(0, 250px) minmax(0, 1.2fr) minmax(0, 1fr); }
+.disco { padding-right: 18px; border-right: 1px solid var(--line); }
+.disco h3 { margin: 32px 0 8px; }
+.disco h4 { margin: 12px 0 4px; font-size: .78rem; font-weight: 500; color: var(--muted); }
+.disc-item { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 6px; text-align: left; background: none; color: inherit; border: 1px solid transparent; border-radius: 2px; cursor: pointer; font: inherit; }
+.disc-item:hover { background: var(--hover); }
+.disc-item.active { border-color: var(--accent); background: var(--panel); }
+.disc-item img, .disc-dot { flex: none; width: 42px; height: 42px; object-fit: cover; }
+.disc-dot { border-radius: 50%; background: repeating-radial-gradient(circle, var(--sleeve) 0 3px, var(--line) 3px 4px); border: 1px solid var(--line); }
+.disc-item span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: .85rem; }
+.disc-item small { color: var(--muted); }
+.disco details { margin-top: 12px; font-size: .85rem; }
+.disco summary { cursor: pointer; margin-bottom: 8px; }
+.disco select { width: 100%; margin-bottom: 8px; padding: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 2px; }
+.reviews > .row { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 10px; margin-bottom: 12px; }
+@media (max-width: 1000px) {
+    .view-cols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .disco { order: 3; grid-column: 1 / -1; border-right: 0; border-top: 1px solid var(--line); padding: 0; }
+    .disco h3 { margin-top: 14px; }
+}
+@media (max-width: 760px) {
+    .view-cols { grid-template-columns: 1fr; }
+    .disco { order: 1; }
+    .reviews { order: 2; }
+}
+#viewDialog section .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#viewDialog section .row > * { flex: none; width: auto; margin: 0; white-space: nowrap; }

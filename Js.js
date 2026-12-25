@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("genreClear").onclick = () => { selected.clear(); syncGenres(); };
 
     function markGenres() {
-        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active",
+        document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active",
             c.dataset.genre ? selected.has(c.dataset.genre) : !selected.size));
         document.querySelectorAll("#genreList input").forEach(i => { i.checked = selected.has(i.value); });
         $("genreSummary").textContent = !selected.size ? "Tous les genres"
@@ -146,15 +146,55 @@ document.addEventListener("DOMContentLoaded", async () => {
     function syncGenres() { markGenres(); apply(); }
     markGenres();
 
+    // ---------- Vue affichée : groupes, albums, EP… ----------
+    let view = "bands", albums = null; // les sorties ne sont chargées qu'à la première demande
+    const VIEWS = { bands: "Groupes affichés", album: "Albums affichés", ep: "EP affichés", single: "Singles affichés", other: "Sorties affichées" };
+    const inView = a => view === "other" ? ["live", "compilation", "demo"].includes(a.kind) : a.kind === view;
+    const byId = new Map(bands.map(b => [b.id, b]));
+
+    function fillYears() {
+        const years = view === "bands" ? bands.map(b => b.year) : (albums || []).filter(inView).map(a => a.year);
+        const current = anneeFilter.value;
+        anneeFilter.length = 1;
+        fill(anneeFilter, [...new Set(years.filter(Boolean))].sort((a, b) => a - b));
+        anneeFilter.value = [...anneeFilter.options].some(o => o.value === current) ? current : "allAnnees";
+    }
+
+    async function setView(name) {
+        view = name;
+        document.querySelectorAll("#viewSwitch [data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+        $("countLabel").textContent = VIEWS[name];
+        if (name !== "bands" && !albums) {
+            list.textContent = "Chargement des sorties…";
+            $("countNumber").textContent = "…";
+            observer.unobserve(sentinel);
+            rendered = 0; shown = [];
+            try { albums = (await loadAlbums()).sort((a, b) => a.title.localeCompare(b.title)); }
+            catch (err) { if (view === name) list.textContent = "La discographie est indisponible pour l'instant."; return; }
+            if (view !== name) return;
+        }
+        fillYears();
+        apply();
+    }
+    document.querySelectorAll("#viewSwitch [data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
+    window.addEventListener("albums-changed", () => { albums = null; });
+
     function apply() {
+        if (view !== "bands" && !albums) return setView(view);
         const text = searchBar.value.trim().toLowerCase();
-        shown = bands.filter(b =>
-            b.name.toLowerCase().includes(text) &&
+        const matches = (b, year) =>
             (!selected.size || genresOf(b).some(g => selected.has(g))) &&
             (paysFilter.value === "allPays" || countryOf(b) === paysFilter.value) &&
-            (anneeFilter.value === "allAnnees" || b.year == anneeFilter.value) &&
+            (anneeFilter.value === "allAnnees" || year == anneeFilter.value) &&
             (statusFilter.value === "allStatus" || (statusFilter.value === "actif") === (b.yearEnd === null)) &&
-            (!favoritesOnly || favorites.includes(String(b.id))));
+            (!favoritesOnly || favorites.includes(String(b.id)));
+        // une sortie garde le genre, le pays et le statut de son groupe ; l'année est la sienne
+        shown = view === "bands"
+            ? bands.filter(b => b.name.toLowerCase().includes(text) && matches(b, b.year))
+            : albums.filter(a => {
+                const b = byId.get(a.band_id);
+                return b && inView(a) && `${a.title} ${b.name}`.toLowerCase().includes(text) && matches(b, a.year);
+            });
         $("countNumber").textContent = shown.length;
         $("clearSearch").classList.toggle("show", !!searchBar.value);
         $("homeBtn").classList.toggle("active", !favoritesOnly);
@@ -163,7 +203,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         rendered = 0;
         window.scrollTo(0, 0);
         if (loadError) list.textContent = "Impossible de charger les groupes. Réessayez dans un instant.";
-        else if (!shown.length) list.textContent = favoritesOnly ? "Aucun favori ne correspond." : "Aucun groupe trouvé.";
+        else if (!shown.length) list.textContent = view !== "bands" ? "Rien à afficher. Ouvrez un groupe pour compléter sa discographie."
+            : favoritesOnly ? "Aucun favori ne correspond." : "Aucun groupe trouvé.";
         else renderMore();
     }
 
@@ -178,9 +219,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     const star = b => `<button type="button" class="favorite-btn ${favorites.includes(String(b.id)) ? "active" : ""}" data-band="${esc(b.id)}" aria-label="Favori">★</button>`;
 
+    function albumCard(a) {
+        const b = byId.get(a.band_id);
+        const cover = a.cover_path ? `<img src="${esc(db.storage.from("band-media").getPublicUrl(a.cover_path).data.publicUrl)}" alt="" loading="lazy">`
+            : `<span class="thumb-name">${esc(a.title)}</span>`;
+        return `<article class="card" data-id="${esc(b.id)}" data-album="${esc(a.id)}">
+            <button type="button" class="thumb" aria-label="${esc(a.title)}, ${esc(b.name)}">${cover}
+                <span class="sleeve-foot"><span>${esc(a.year ?? "?")}</span><span>${ALBUM_KINDS[a.kind]}</span></span>
+            </button>
+            <div class="meta"><div class="meta-text"><h3>${esc(a.title)}</h3><p>${esc(b.name)}</p></div></div>
+        </article>`;
+    }
+
     function renderMore() {
         const next = shown.slice(rendered, rendered + BATCH);
-        list.insertAdjacentHTML("beforeend", next.map(b => `
+        list.insertAdjacentHTML("beforeend", view !== "bands" ? next.map(albumCard).join("") : next.map(b => `
             <article class="card" data-id="${esc(b.id)}">
                 <button type="button" class="thumb" aria-label="${esc(b.name)}">
                     ${thumb(b)}
@@ -204,8 +257,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }, { rootMargin: "600px" });
 
     // ---------- Fiche d'un groupe ----------
-    function openBand(b) {
-        $("viewBody").innerHTML = `<div class="view-cols"><section>
+    function openBand(b, albumId) {
+        $("viewBody").innerHTML = `<div class="view-cols"><nav class="disco" aria-label="Discographie"></nav><section>
             <div class="thumb">${thumb(b)}</div>
             <div class="band-header"><h2>${esc(b.name)}</h2>${star(b)}</div>
             <p><strong>Origine :</strong> ${esc(b.origin)}</p>
@@ -217,14 +270,16 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <a href="${b.detailPage}" class="theme-btn">Page détail</a>
                 <button type="button" class="theme-btn edit-btn" data-id="${esc(b.id)}">Modifier</button>
             </div></section><aside class="reviews"></aside></div>`;
-        $("viewBody").querySelector(".row").append(listenButton(b.id), reportButton("band", b.id, b.id));
-        showReviews(b.id, $("viewBody").querySelector(".reviews"));
+        $("viewBody").querySelector("section .row").append(listenButton(b.id), reportButton("band", b.id, b.id));
+        const aside = $("viewBody").querySelector(".reviews");
+        if (!albumId) showReviews(b.id, aside);
+        showDiscography(b.id, $("viewBody").querySelector(".disco"), aside, albumId);
         $("viewDialog").showModal();
     }
 
     list.addEventListener("click", e => {
         const card = e.target.closest(".card");
-        if (card && !e.target.closest(".favorite-btn")) openBand(bands.find(b => String(b.id) === card.dataset.id));
+        if (card && !e.target.closest(".favorite-btn")) openBand(bands.find(b => String(b.id) === card.dataset.id), card.dataset.album);
     });
 
     document.addEventListener("click", e => {
@@ -247,11 +302,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     [paysFilter, anneeFilter, statusFilter].forEach(s => s.addEventListener("change", apply));
     $("homeBtn").onclick = () => { favoritesOnly = false; apply(); };
     $("favoritesBtn").onclick = () => { favoritesOnly = true; apply(); };
+    const openItem = x => view === "bands" ? openBand(x) : openBand(byId.get(x.band_id), x.id);
     $("randomBtn").onclick = () => {
-        if (shown.length) openBand(shown[Math.floor(Math.random() * shown.length)]);
-        else alert("Aucun groupe disponible avec ces filtres !");
+        if (shown.length) openItem(shown[Math.floor(Math.random() * shown.length)]);
+        else alert("Rien de disponible avec ces filtres !");
     };
-    $("firstBtn").onclick = () => { if (shown.length) openBand(shown[0]); };
+    $("firstBtn").onclick = () => { if (shown.length) openItem(shown[0]); };
     $("menuBtn").onclick = () => document.body.classList.toggle("menu-toggled");
 
     apply();
