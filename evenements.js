@@ -27,6 +27,7 @@
 
     const asked = new URLSearchParams(location.search).get("date");
     const now = asked && !isNaN(new Date(asked + "T12:00")) ? new Date(asked + "T12:00") : new Date();
+    window.TODAY = now; // date affichée : la vraie, ou celle de l'aperçu ?date=
     const value = (now.getMonth() + 1) * 100 + now.getDate();
     const key = ([m, d]) => m * 100 + d;
     const event = EVENTS.find(e => value >= key(e.on) && value <= key(e.to || e.on));

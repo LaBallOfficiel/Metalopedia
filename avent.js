@@ -1,7 +1,7 @@
 // Calendrier de l'Avent : la sélection est tirée et figée par la base, la même pour tous
 function initAdvent(bands, thumbs, openBand) {
     const $ = id => document.getElementById(id);
-    const real = new Date();
+    const real = window.TODAY || new Date();
     const year = real.getFullYear();
     const button = $("adventBtn");
 

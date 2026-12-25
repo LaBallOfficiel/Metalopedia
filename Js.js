@@ -95,14 +95,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Calendrier Stranger Things - Du 25 décembre au 1er janvier
     const strangerDays = [
-        { day: 25, type: "intro", message: "Bienvenue dans le compte à rebours de la Saison 5 !" },
-        { day: 26, type: "announce", message: "🎬 ANNONCE OFFICIELLE 🎬\n\nLa Saison 5 de Stranger Things sortira en 2025 !\n\nNetflix a confirmé que ce sera la saison finale de la série culte." },
-        { day: 27, type: "anecdote", message: "Le Demogorgon original était joué par deux acteurs en costume. Ses mouvements étaient chorégraphiés comme une danse pour rendre la créature plus fluide." },
-        { day: 28, type: "anecdote", message: "Millie Bobby Brown se rasait vraiment la tête pour la saison 1. Elle a porté une perruque pour les saisons suivantes." },
-        { day: 29, type: "anecdote", message: "Le générique d'introduction s'inspire directement des romans de Stephen King des années 80, notamment l'adaptation de 'Christine' (1983)." },
-        { day: 30, type: "anecdote", message: "Hawkins National Laboratory a été filmé dans une vraie centrale désaffectée en Géorgie. L'atmosphère terrifiante était naturelle !" },
-        { day: 31, type: "anecdote", message: "La chanson 'Running Up That Hill' de Kate Bush a connu une renaissance massive grâce à la saison 4, atteignant le top des charts 37 ans après sa sortie." },
-        { day: 1, type: "announce", message: "🎉 BONNE ANNÉE 2025 ! 🎉\n\nCette année marque le grand final de Stranger Things !\n\nLa Saison 5 arrive bientôt... Préparez-vous pour l'ultime bataille contre le Monde à l'Envers." }
+        { day: 25, type: "intro", message: "Bienvenue à Hawkins ! Une case à ouvrir chaque jour jusqu'au 1er janvier." },
+        { day: 26, type: "announce", message: "La saison 5, la dernière, est sortie en trois temps en France : le 27 novembre 2025, le 26 décembre 2025, puis l'épisode final le 1er janvier 2026." },
+        { day: 27, type: "anecdote", message: "La série devait d'abord s'appeler « Montauk » et se dérouler au bout de Long Island." },
+        { day: 28, type: "anecdote", message: "Dans la saison 1, c'est l'acteur Mark Steger qui portait le costume du Demogorgon." },
+        { day: 29, type: "anecdote", message: "Millie Bobby Brown s'est vraiment rasé la tête pour jouer Eleven dans la saison 1." },
+        { day: 30, type: "anecdote", message: "Le laboratoire de Hawkins a été tourné dans un ancien institut psychiatrique de l'université Emory, à Atlanta." },
+        { day: 31, type: "anecdote", message: "Grâce à la saison 4, « Running Up That Hill » de Kate Bush, sortie en 1985, est devenue numéro 1 au Royaume-Uni 37 ans plus tard." },
+        { day: 1, type: "announce", message: "Bonne année ! L'épisode final est arrivé en France le 1er janvier 2026. Merci d'avoir fait le voyage jusqu'au Monde à l'envers." }
     ];
 
     const strangerEmojis = ["🔦", "🎭", "🚲", "⚡", "🍔", "🎮", "📻", "🌲"];
@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const strangerGrid = document.getElementById('strangerGrid');
         if (!strangerGrid) return;
 
-        const today = new Date();
+        const today = window.TODAY || new Date();
         const currentMonth = today.getMonth(); // 11 = décembre, 0 = janvier
         const currentDay = today.getDate();
         
@@ -120,9 +120,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const testMode = false; // NE PAS MODIFIER - Mode production activé
         
         // Charger les cases ouvertes
+        const preview = new URLSearchParams(location.search).has("date") ? "-test" : "";
+        const storeKey = "strangerOpened-" + (today.getFullYear() - (currentMonth === 0 ? 1 : 0)) + preview;
         let openedDays = [];
         try {
-            const saved = localStorage.getItem('strangerOpened');
+            const saved = localStorage.getItem(storeKey);
             if (saved) openedDays = JSON.parse(saved);
         } catch(e) {
             console.log("Erreur chargement calendrier Stranger Things");
@@ -141,13 +143,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 canOpen = true;
             } else {
                 // MODE PRODUCTION : Vérifier les dates réelles
-                if (item.day >= 25) {
-                    // Jours de décembre (25-31)
-                    canOpen = currentMonth === 11 && currentDay >= item.day;
-                } else {
-                    // Jour de janvier (1er)
-                    canOpen = (currentMonth === 0 && currentDay >= item.day) || (currentMonth === 11 && currentDay === 31);
-                }
+                const newYear = currentMonth === 0 && currentDay === 1; // tout est ouvert le 1er janvier
+                canOpen = newYear || (item.day >= 25 && currentMonth === 11 && currentDay >= item.day);
             }
             
             const isOpened = openedDays.includes(item.day);
@@ -180,7 +177,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (!openedDays.includes(item.day)) {
                     openedDays.push(item.day);
                     try {
-                        localStorage.setItem('strangerOpened', JSON.stringify(openedDays));
+                        localStorage.setItem(storeKey, JSON.stringify(openedDays));
                     } catch(e) {
                         console.log("Erreur sauvegarde calendrier");
                     }
