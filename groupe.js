@@ -154,7 +154,7 @@
         }
     }
 
-    document.querySelectorAll("input[type=file]").forEach(input => input.onchange = async () => {
+    document.querySelectorAll("input[type=file][data-kind]").forEach(input => input.onchange = async () => {
         const files = [...input.files];
         input.value = "";
         const errors = [];

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modération – Melalopedia</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="membres.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+    <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand"><a href="index.html">Melalopedia</a></div>
+    <div class="members-bar"></div>
+</div>
+
+<main class="page">
+    <section class="panel"><h1>Modération</h1><p id="modDenied" hidden>Cette page est réservée à l'équipe de modération.</p></section>
+    <div id="modBody" hidden>
+        <section class="panel"><h2>Signalements</h2><ul class="plain" id="reports"></ul></section>
+        <section class="panel"><h2>Dernières modifications</h2><p class="muted">Cliquez sur un groupe pour voir son historique et revenir en arrière.</p><ul class="plain" id="recent"></ul></section>
+        <section class="panel"><h2>Équipe</h2><ul class="plain" id="team"></ul>
+            <form id="addModo" class="review-form" hidden>
+                <label>Ajouter un modérateur (pseudo exact)<input name="pseudo" maxlength="30" required></label>
+                <button class="theme-btn">Nommer modérateur</button>
+                <p class="muted" id="modoMsg" role="status"></p>
+            </form>
+        </section>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="evenements.js"></script>
+<script src="account.js"></script>
+<script src="wiki.js"></script>
+<script src="outils.js"></script>
+<script src="moderation.js"></script>
+<script src="membres.js"></script>
+</body>
+</html>

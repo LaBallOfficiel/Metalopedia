@@ -46,6 +46,21 @@ async function showReviews(bandId, box) {
         paintAvatar(el, p?.avatar_url, p?.username);
     });
 
+    // signaler l'avis d'un autre, ou le retirer quand on est modérateur
+    const role = await myRole();
+    box.querySelectorAll("ul li").forEach((item, i) => {
+        const r = data[i];
+        if (!r || r.user_id === me) return;
+        item.append(reportButton("review", r.id, bandId));
+        if (role) item.append(Object.assign(document.createElement("button"), { type: "button", className: "link-btn", textContent: "Supprimer (modération)",
+            onclick: async () => {
+                if (!confirm("Supprimer cet avis ?")) return;
+                const { error } = await db.from("band_reviews").delete().eq("id", r.id);
+                if (error) return alert(error.message);
+                showReviews(bandId, box);
+            } }));
+    });
+
     const form = box.querySelector("form");
     if (!form) return;
     const say = t => { form.querySelector(".review-msg").textContent = t; };

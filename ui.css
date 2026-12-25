@@ -404,3 +404,33 @@ body.ev-nationale .card:nth-child(3n) .thumb { background: #e1232f; color: #fff;
 body.ev-armistice .thumb img { filter: grayscale(1); }
 body.ev-arcane { --bg:#0b0d24; --panel:#161a3d; --hover:#222856; --line:#3b4a8c; --sleeve:#10132f; --text:#eef2ff; --muted:#a9b4e4; --accent:#c2186f; --top:linear-gradient(90deg,#0a6c80,#3b2f9e 50%,#c2186f); --top-text:#fff; --cover:linear-gradient(135deg,#19d3e6,#3b2f9e 55%,#ff3d9a); --cover-text:#fff; --mark:"⚙️"; }
 body.ev-arcane .thumb { border: 2px solid #c9a24b; }
+
+/* modération, albums, listes et carte */
+.sidebar a.nav-item { box-sizing: border-box; color: inherit; text-decoration: none; }
+.page { margin: 0 auto !important; max-width: 860px; padding: 20px 16px 60px; }
+.page.wide { max-width: 1100px; }
+.page a { color: var(--text); }
+.panel { margin: 14px 0; padding: 16px 18px; background: var(--sleeve); border: 1px solid var(--line); border-radius: 3px; }
+.panel h1 { margin: 0 0 6px; font: 700 2.4rem/1.1 "Grenze Gotisch", serif; overflow-wrap: anywhere; }
+.panel h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.page a.theme-btn, .page button.theme-btn, .panel .theme-btn, .album .theme-btn, .band-tools .theme-btn, #viewDialog .listen-btn { display: inline-block; width: auto; margin: 0; padding: 7px 12px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 2px; text-decoration: none; cursor: pointer; font-size: .82rem; }
+.listen-btn.active { border-color: var(--accent) !important; }
+.link-btn { display: inline-block; width: auto; margin: 0 10px 0 0; padding: 0; background: none; border: 0; color: var(--muted) !important; text-decoration: underline; cursor: pointer; font: inherit; font-size: .78rem; }
+.plain li .row { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
+.plain blockquote { margin: 6px 0 10px; padding: 6px 10px; border-left: 3px solid var(--accent); }
+.plain del { color: var(--muted); }
+.plain ins { text-decoration: none; font-weight: 700; }
+.band-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; }
+.album { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.album-cover { display: flex; align-items: center; justify-content: center; width: 92px; height: 92px; overflow: hidden; background: var(--sleeve); border: 1px solid var(--line); text-align: center; font: 700 .95rem/1.1 "Grenze Gotisch", serif; overflow-wrap: anywhere; }
+.album-cover img { width: 100%; height: 100%; object-fit: cover; }
+.album h3 { margin: 0 0 2px; font-size: 1rem; }
+.album p { margin: 0 0 8px; }
+.album .row { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px; }
+.album-reviews { grid-column: 1 / -1; }
+#albumForm input, #albumForm select { padding: 8px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 2px; }
+#map { height: min(60vh, 520px); border: 1px solid var(--line); margin: 10px 0; z-index: 0; }
+#countries { display: flex; flex-wrap: wrap; gap: 6px; }
+.band-cols { columns: 220px; }
+.band-cols li { break-inside: avoid; }
+.album-reviews a { color: var(--text); }

@@ -28,6 +28,21 @@
         <div id="infos"></div>
         <button type="button" class="theme-btn edit-btn" id="editInfos">Modifier les informations</button>
         <p id="hint">Pour compléter cette fiche, connectez-vous.</p>
+        <div class="row band-tools" id="bandTools"></div>
+
+        <section>
+            <div class="section-title">Discographie</div>
+            <div id="albums"></div>
+            <form id="albumForm" class="edit-form member-only">
+                <input name="title" placeholder="Titre de l'album" maxlength="150" required>
+                <input name="year" type="number" min="1900" max="2100" placeholder="Année">
+                <select name="kind" aria-label="Type"><option value="album">Album</option><option value="ep">EP</option><option value="single">Single</option><option value="live">Live</option><option value="compilation">Compilation</option><option value="demo">Démo</option></select>
+                <label>Pochette (facultatif) <input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                <button class="theme-btn" id="albumSave">Ajouter l'album</button>
+                <button type="reset" class="theme-btn">Vider</button>
+            </form>
+            <p id="albumMsg" role="status"></p>
+        </section>
 
         <section data-part="streaming">
             <div class="section-title">Écouter</div>
@@ -78,7 +93,9 @@
 <script src="evenements.js"></script>
 <script src="account.js"></script>
 <script src="wiki.js"></script>
+<script src="outils.js"></script>
 <script src="groupe.js"></script>
+<script src="albums.js"></script>
 <script src="membres.js"></script>
 
 </body>

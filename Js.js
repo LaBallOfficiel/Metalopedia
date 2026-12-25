@@ -217,6 +217,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <a href="${b.detailPage}" class="theme-btn">Page détail</a>
                 <button type="button" class="theme-btn edit-btn" data-id="${esc(b.id)}">Modifier</button>
             </div></section><aside class="reviews"></aside></div>`;
+        $("viewBody").querySelector(".row").append(listenButton(b.id), reportButton("band", b.id, b.id));
         showReviews(b.id, $("viewBody").querySelector(".reviews"));
         $("viewDialog").showModal();
     }
