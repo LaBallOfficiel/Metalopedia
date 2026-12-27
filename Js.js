@@ -13,6 +13,7 @@ async function loadBands() {
         origin: b.origin,
         year: b.year,
         yearEnd: b.year_end,
+        updatedAt: b.updated_at,
         genre: b.genres,
         anecdote: b.anecdote,
         membres: b.members,
@@ -36,7 +37,7 @@ async function loadThumbs() {
 document.addEventListener("DOMContentLoaded", async () => {
     const $ = id => document.getElementById(id);
     const list = $("list"), searchBar = $("searchBar"), sentinel = $("sentinel");
-    const paysFilter = $("paysFilter"), anneeFilter = $("anneeFilter"), statusFilter = $("statusFilter");
+    const paysFilter = $("paysFilter"), anneeFilter = $("anneeFilter"), statusFilter = $("statusFilter"), sortOrder = $("sortOrder");
     const BATCH = 24; // cartes créées à chaque fois qu'on approche du bas
 
     let bands = [], loadError = false, thumbs = new Map();
@@ -94,6 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const period = b => `${b.year ?? "?"} – ${b.yearEnd ?? "aujourd'hui"}`;
 
     initAdvent(bands, thumbs, b => openBand(b));
+    const reco = initReco({ bands, thumbs, openBand: b => openBand(b), getFavorites: () => favorites });
 
     // ---------- Filtres ----------
     function fill(select, values) {
@@ -196,6 +198,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const b = byId.get(a.band_id);
                 return b && inView(a) && `${a.title} ${b.name}`.toLowerCase().includes(text) && matches(b, a.year);
             });
+        // tri par date de modification de la fiche (une sortie suit celle de son groupe) ; sinon ordre alphabétique
+        if (sortOrder.value !== "name") {
+            const time = x => Date.parse((view === "bands" ? x : byId.get(x.band_id)).updatedAt) || 0;
+            const way = sortOrder.value === "asc" ? 1 : -1;
+            shown.sort((x, y) => way * (time(x) - time(y)));
+        }
         $("countNumber").textContent = shown.length;
         $("clearSearch").classList.toggle("show", !!searchBar.value);
         $("homeBtn").classList.toggle("active", !favoritesOnly);
@@ -314,6 +322,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!albumId) showReviews(b.id, aside);
         showDiscography(b.id, $("viewBody").querySelector(".disco"), aside, albumId);
         if (!dialog.open) dialog.showModal();
+        reco.seen(b.id);
     }
 
     list.addEventListener("click", e => {
@@ -338,7 +347,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // ---------- Menu et recherche ----------
     searchBar.addEventListener("input", apply);
     $("clearSearch").onclick = () => { searchBar.value = ""; apply(); };
-    [paysFilter, anneeFilter, statusFilter].forEach(s => s.addEventListener("change", apply));
+    [paysFilter, anneeFilter, statusFilter, sortOrder].forEach(s => s.addEventListener("change", apply));
     $("homeBtn").onclick = () => { favoritesOnly = false; apply(); };
     $("favoritesBtn").onclick = () => { favoritesOnly = true; apply(); };
     const openItem = x => view === "bands" ? openBand(x) : openBand(byId.get(x.band_id), x.id);
@@ -354,6 +363,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (Object.hasOwn(VIEWS, start.get("vue") || "")) setView(start.get("vue"));
     followAddress();
     db.auth.onAuthStateChange((event, session) => {
-        if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) setTimeout(() => syncFavorites(session), 0);
+        if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) setTimeout(async () => {
+            await syncFavorites(session);
+            if (!loadError) await reco.update(session?.user.id);
+        }, 0);
     });
 });

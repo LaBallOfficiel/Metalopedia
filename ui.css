@@ -476,3 +476,12 @@ html body #viewDialog { width: min(96vw, 1240px); }
 .album-cover .cover-title { padding: 4px; }
 #importMbDialog .mb-row input { flex: none; width: auto; margin: 0; }
 #importMbDialog .mb-row span { flex: 1; }
+
+/* découverte du jour */
+.sidebar #recoBtn[hidden] { display: none; }
+#recoDialog { width: min(92vw, 380px); box-sizing: border-box; text-align: center; background: var(--sleeve); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+#recoDialog::backdrop { background: rgba(0, 0, 0, .7); }
+#recoDialog img { max-width: 100%; max-height: 200px; object-fit: contain; }
+#recoDialog h2 { margin: 8px 0; font: 700 2rem/1.1 "Grenze Gotisch", serif; overflow-wrap: anywhere; }
+#recoDialog .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#recoDialog .theme-btn { width: auto; margin: 0; padding: 8px 12px; background: var(--panel); color: var(--text); border: 1px solid var(--line); cursor: pointer; }

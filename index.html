@@ -29,6 +29,7 @@
     <button id="homeBtn" class="nav-item active">Accueil</button>
     <button id="favoritesBtn" class="nav-item">Favoris</button>
     <button id="randomBtn" class="nav-item">Au hasard</button>
+    <button id="recoBtn" class="nav-item" hidden>Découverte du jour</button>
     <button id="firstBtn" class="nav-item">Premier groupe</button>
     <a class="nav-item" href="carte.html">Carte du monde</a>
     <a class="nav-item" href="ecouter.html">À écouter</a>
@@ -46,6 +47,11 @@
         <option value="allStatus">Tous les statuts</option>
         <option value="actif">Actifs</option>
         <option value="separe">Séparés</option>
+    </select>
+    <select id="sortOrder" aria-label="Trier">
+        <option value="name">Tri : nom (A à Z)</option>
+        <option value="desc">Modifiés : récents d'abord</option>
+        <option value="asc">Modifiés : anciens d'abord</option>
     </select>
     <p class="counter"><span id="countLabel">Groupes affichés</span> : <span id="countNumber">0</span></p>
     <section id="feed" class="feed" hidden>
@@ -100,6 +106,7 @@
 <script src="avent.js"></script>
 <script src="discographie.js"></script>
 <script src="import-mb.js"></script>
+<script src="reco.js"></script>
 <script src="Js.js"></script>
 <script src="suivis.js"></script>
 <script src="membres.js"></script>
