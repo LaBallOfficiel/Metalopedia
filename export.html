@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exporter les données – Melalopedia</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="membres.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Grenze+Gotisch:wght@600;700&display=swap">
+    <link rel="stylesheet" href="ui.css">
+    <style>
+        #exportForm .checks { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+        #exportForm .checks label { display: flex; align-items: center; gap: 6px; }
+        #exportForm input[type=checkbox] { width: auto; margin: 0; flex: none; }
+        #exportForm .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        #exportForm .fields label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+        #exportForm .fields input, #exportForm .fields select { box-sizing: border-box; width: 100%; margin: 0; padding: 8px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 2px; font: inherit; }
+        #files { display: flex; flex-wrap: wrap; gap: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand"><a href="index.html">Melalopedia</a></div>
+    <div class="members-bar"></div>
+</div>
+
+<main class="page">
+    <p><a class="theme-btn" href="index.html">Retour au répertoire</a></p>
+    <form id="exportForm">
+        <section class="panel">
+            <h1>Exporter les données</h1>
+            <p class="muted">Choisissez les informations et, si besoin, des conditions. Le résultat est un fichier JSON.</p>
+        </section>
+        <section class="panel">
+            <h2>Groupes</h2>
+            <div class="checks" data-checks="band"></div>
+        </section>
+        <section class="panel">
+            <h2>Sorties</h2>
+            <div class="checks" data-checks="release"></div>
+        </section>
+        <section class="panel">
+            <h2>Compléments</h2>
+            <div class="checks" data-checks="extra"></div>
+        </section>
+        <section class="panel">
+            <h2>Conditions (facultatives)</h2>
+            <div class="fields">
+                <label>Nom contient <input id="cName"></label>
+                <label>Pays <select id="cCountry"><option value="">Tous</option></select></label>
+                <label>Ville ou région contient <input id="cCity"></label>
+                <label>Genre <select id="cGenre"><option value="">Tous</option></select></label>
+                <label>Statut <select id="cStatus"><option value="">Tous</option><option value="actif">En activité</option><option value="fini">Séparés</option></select></label>
+                <label>Formé à partir de <input type="number" id="cYearMin" min="1900" max="2100"></label>
+                <label>Formé jusqu'en <input type="number" id="cYearMax" min="1900" max="2100"></label>
+                <label>Sorties à partir de <input type="number" id="cRelMin" min="1900" max="2100"></label>
+                <label>Sorties jusqu'en <input type="number" id="cRelMax" min="1900" max="2100"></label>
+            </div>
+            <p class="checks"><label><input type="checkbox" id="cOnlyWith"> Seulement les groupes ayant au moins une des sorties demandées</label></p>
+        </section>
+        <section class="panel">
+            <div class="fields">
+                <label>Découpage
+                    <select id="split">
+                        <option value="2">Automatique (parties d'environ 2 Mo)</option>
+                        <option value="0">Un seul fichier</option>
+                        <option value="0.5">Parties d'environ 500 Ko</option>
+                        <option value="10">Parties d'environ 10 Mo</option>
+                    </select>
+                </label>
+            </div>
+            <p><button type="submit" class="theme-btn" id="run">Préparer l'export</button></p>
+            <p id="exportMsg" role="status"></p>
+            <div id="files"></div>
+        </section>
+    </form>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="evenements.js"></script>
+<script src="account.js"></script>
+<script src="export.js"></script>
+<script src="membres.js"></script>
+</body>
+</html>
