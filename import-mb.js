@@ -2,14 +2,34 @@
 (() => {
     const API = "https://musicbrainz.org/ws/2/";
     let last = 0;
+    const pause = ms => new Promise(r => setTimeout(r, ms));
     // MusicBrainz demande une requête par seconde au maximum
-    async function ask(path) {
+    async function slot() {
         const wait = last + 1100 - Date.now();
         last = Date.now() + Math.max(wait, 0);
-        if (wait > 0) await new Promise(r => setTimeout(r, wait));
-        const res = await fetch(API + path + "&fmt=json").catch(() => null);
-        if (!res?.ok) throw new Error("MusicBrainz ne répond pas. Réessayez dans un instant.");
-        return res.json();
+        if (wait > 0) await pause(wait);
+    }
+    // Il répond souvent 503 quand il est saturé : on réessaie avant d'abandonner
+    async function ask(path, onRetry) {
+        const delays = [2000, 4000, 8000];
+        for (let attempt = 0; ; attempt++) {
+            await slot();
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 15000);
+            let res = null;
+            try {
+                res = await fetch(API + path + "&fmt=json", { signal: ctrl.signal });
+                if (res.ok) return await res.json();
+            } catch {
+                res = null; // coupure réseau, délai dépassé ou réponse illisible
+            } finally {
+                clearTimeout(timer);
+            }
+            const temporary = !res || res.ok || res.status === 429 || res.status >= 500;
+            if (!temporary || attempt >= delays.length) throw new Error("MusicBrainz ne répond pas. Réessayez dans un instant.");
+            onRetry?.(attempt + 2, delays.length + 1);
+            await pause(delays[attempt]);
+        }
     }
     function kindOf(group) {
         const extra = group["secondary-types"] || [];
@@ -37,17 +57,28 @@
         dialog.showModal();
 
         const guard = fn => async (...args) => { try { await fn(...args); } catch (err) { status(err.message); } };
+        const retrying = (n, total) => status(`MusicBrainz est chargé, nouvel essai (${n}/${total})…`);
+        // en cas d'échec d'une lecture, propose de relancer la même étape
+        const step = fn => async (...args) => {
+            $("mbList").replaceChildren();
+            try { await fn(...args); } catch (err) {
+                status(err.message);
+                const item = document.createElement("li");
+                item.append(Object.assign(document.createElement("button"), { type: "button", className: "theme-btn", textContent: "Réessayer", onclick: () => step(fn)(...args) }));
+                $("mbList").replaceChildren(item);
+            }
+        };
 
         // 1. choisir le bon artiste (plusieurs groupes peuvent porter le même nom)
-        guard(async () => {
+        step(async () => {
             status("Recherche du groupe…");
-            const found = (await ask(`artist?limit=8&query=${encodeURIComponent(`artist:"${bandName.replace(/[\\"]/g, "\\$&")}"`)}`)).artists;
+            const found = (await ask(`artist?limit=8&query=${encodeURIComponent(`artist:"${bandName.replace(/[\\"]/g, "\\$&")}"`)}`, retrying)).artists;
             status(found.length ? "Quel est le bon groupe ?" : "Aucun groupe de ce nom sur MusicBrainz.");
             $("mbList").replaceChildren(...found.map(a => {
                 const item = document.createElement("li");
                 const button = Object.assign(document.createElement("button"), { type: "button", className: "theme-btn" });
                 button.textContent = [a.name, a.area?.name || a.country, a["life-span"]?.begin?.slice(0, 4), a.disambiguation].filter(Boolean).join(" · ");
-                button.onclick = guard(() => releases(a.id));
+                button.onclick = () => step(releases)(a.id);
                 item.append(button);
                 return item;
             }));
@@ -55,11 +86,10 @@
 
         // 2. cocher les sorties à ajouter
         async function releases(artist) {
-            $("mbList").replaceChildren();
             const groups = [];
             for (let offset = 0, total = 1; offset < Math.min(total, 500); offset += 100) {
                 status(`Lecture de la discographie… (${groups.length})`);
-                const page = await ask(`release-group?artist=${artist}&limit=100&offset=${offset}`);
+                const page = await ask(`release-group?artist=${artist}&limit=100&offset=${offset}`, retrying);
                 total = page["release-group-count"];
                 groups.push(...page["release-groups"]);
             }
