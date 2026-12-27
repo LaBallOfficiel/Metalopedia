@@ -47,6 +47,7 @@
             <h2>Importer la discographie</h2>
             <p class="muted">Source : <a href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a></p>
             <p id="mbStatus" role="status"></p>
+            <div id="mbKinds" style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:8px"></div>
             <ul class="plain" id="mbList"></ul>
             <div class="row"><button type="button" class="theme-btn" id="mbSave" hidden>Ajouter la sélection</button><button type="button" class="theme-btn" id="mbClose">Fermer</button></div>
         </dialog>`);
@@ -105,13 +106,31 @@
                 rows.push({ band_id: bandId, title, kind, year: year >= 1900 && year <= 2100 ? year : null, mbid: g.id });
             }
             if (!rows.length) return status("Rien de nouveau à ajouter.");
-            status(`${rows.length} sortie(s) trouvée(s). Les albums et EP sont cochés.`);
+            status(`${rows.length} sortie(s) trouvée(s). Tout est coché.`);
             $("mbList").replaceChildren(...rows.map((r, i) => {
                 const item = document.createElement("li");
-                item.innerHTML = `<label class="mb-row"><input type="checkbox" value="${i}" ${r.kind === "album" || r.kind === "ep" ? "checked" : ""}>
+                item.innerHTML = `<label class="mb-row"><input type="checkbox" value="${i}" checked>
                     <span><strong>${esc(r.title)}</strong> <small class="muted">${ALBUM_KINDS[r.kind]} · ${r.year ?? "?"}</small></span></label>`;
                 return item;
             }));
+            // une case par type présent, pour cocher ou décocher tout un groupe de sorties
+            const boxes = [...$("mbList").querySelectorAll("input")];
+            const toggles = Object.keys(ALBUM_KINDS).map(kind => {
+                const mine = boxes.filter(box => rows[box.value].kind === kind);
+                if (!mine.length) return null;
+                const label = document.createElement("label");
+                label.className = "mb-row";
+                const all = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
+                all.onchange = () => mine.forEach(box => { box.checked = all.checked; });
+                label.append(all, ` ${ALBUM_KINDS[kind]} (${mine.length})`);
+                return { label, all, mine };
+            }).filter(Boolean);
+            $("mbList").onchange = () => toggles.forEach(({ all, mine }) => {
+                const count = mine.filter(box => box.checked).length;
+                all.checked = count === mine.length;
+                all.indeterminate = count > 0 && count < mine.length;
+            });
+            $("mbKinds").replaceChildren(...toggles.map(t => t.label));
             $("mbSave").hidden = false;
             $("mbSave").onclick = guard(async () => {
                 const chosen = [...$("mbList").querySelectorAll("input:checked")].map(c => rows[c.value]);
