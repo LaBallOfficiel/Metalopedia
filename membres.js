@@ -112,16 +112,38 @@
             return alert("Ce fichier n'est pas un JSON valide.");
         }
         if (!confirm(`Importer ${bands.length} groupe(s) ?`)) return;
-        let added = 0, skipped = 0;
+        let added = 0, skipped = 0, done = 0;
         const errors = [];
-        for (let i = 0; i < bands.length; i += 500) {
-            const { data, error } = await db.rpc("import_bands", { payload: bands.slice(i, i + 500) });
-            if (error) { errors.push(error.message); break; }
+        const progress = Object.assign(document.createElement("dialog"), { className: "import-progress" });
+        progress.oncancel = ev => ev.preventDefault(); // Échap ne doit pas masquer un import en cours
+        document.body.append(progress);
+        const show = () => { progress.textContent = `Import en cours… ${done}/${bands.length}. Gardez la page ouverte.`; };
+        show();
+        progress.showModal();
+        // petits paquets : la base coupe une requête trop longue. Si un paquet est encore trop lourd, on le coupe en deux.
+        async function send(batch) {
+            const { data, error } = await db.rpc("import_bands", { payload: batch });
+            if (error?.code === "57014" && batch.length > 1) {
+                const half = Math.ceil(batch.length / 2);
+                return await send(batch.slice(0, half)) && await send(batch.slice(half));
+            }
+            if (error) { errors.push(error.message); return false; }
             added += data.added;
             skipped += data.skipped.length;
             errors.push(...data.errors);
+            done += batch.length;
+            show();
+            return true;
+        }
+        try {
+            for (let i = 0; i < bands.length; i += 25) if (!await send(bands.slice(i, i + 25))) break;
+        } catch (err) {
+            errors.push(err.message);
+        } finally {
+            progress.remove();
         }
         alert(`Ajoutés : ${added}\nDéjà présents : ${skipped}\nErreurs : ${errors.length}`
+            + (done < bands.length ? `\nNon traités : ${bands.length - done} (relancez l'import du même fichier)` : "")
             + (errors.length ? "\n\n" + errors.slice(0, 8).join("\n") : ""));
         if (added) location.reload();
     };
